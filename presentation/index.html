@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harbour - Capstone Presentation</title>
+  <style>
+    :root {
+      --bg-cream: #F7F6F2;
+      --bg-surface: #FFFFFF;
+      --ink: #173436;
+      --ink-soft: #264548;
+      --teal: #284b3d;
+      --teal-light: #36766D;
+      --teal-subtle: #e8ede6;
+      --accent-gold: #c29d38;
+      --muted: #5a5a52;
+      --border: #DFDFD6;
+      --font-serif: "Georgia", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #1a2324;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* Presentation Frame */
+    .deck-container {
+      width: 100vw;
+      max-width: 1280px;
+      height: 720px;
+      background: var(--bg-cream);
+      box-shadow: 0 25px 60px rgba(0,0,0,0.45);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Slide Content Area */
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 3.5rem 4.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      transform: translateX(40px);
+      background: var(--bg-cream);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    .slide.prev {
+      transform: translateX(-40px);
+    }
+
+    /* Header & Branding */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.85rem;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--teal);
+    }
+
+    .brand-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--teal);
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.8rem;
+      font-family: var(--font-sans);
+      font-weight: 800;
+    }
+
+    .slide-category {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      background: rgba(0,0,0,0.04);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .slide-title {
+      font-family: var(--font-serif);
+      font-size: 2.3rem;
+      color: var(--ink);
+      line-height: 1.2;
+      margin-bottom: 0.4rem;
+    }
+
+    .slide-subtitle {
+      font-size: 1.05rem;
+      color: var(--muted);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* Body Area */
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+
+    /* Grid Layouts */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      position: relative;
+    }
+
+    .card.highlight {
+      border-left: 4px solid var(--teal);
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: var(--ink);
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-text {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--teal-subtle);
+      color: var(--teal);
+      margin-bottom: 0.5rem;
+      align-self: flex-start;
+    }
+
+    /* Lists */
+    ul.bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    ul.bullet-list li {
+      position: relative;
+      padding-left: 1.6rem;
+      font-size: 1rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    ul.bullet-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+      font-weight: bold;
+    }
+
+    /* Process Flow */
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .flow-step {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      flex: 1;
+      text-align: center;
+      position: relative;
+    }
+
+    .flow-step .step-num {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      background: var(--teal);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 0.85rem;
+      font-weight: 700;
+      line-height: 26px;
+      margin-bottom: 0.4rem;
+    }
+
+    .flow-step h4 {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 0.3rem;
+    }
+
+    .flow-step p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .flow-arrow {
+      color: var(--teal-light);
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+
+    /* Title Slide Specifics */
+    .title-slide {
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #F7F6F2 0%, #EFEEE8 100%);
+    }
+
+    .title-slide .hero-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-serif);
+      font-size: 2.2rem;
+      color: var(--teal);
+      margin-bottom: 1.5rem;
+    }
+
+    .title-slide .hero-logo-box {
+      width: 48px;
+      height: 48px;
+      background: var(--teal);
+      color: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(40,75,61,0.25);
+    }
+
+    .title-slide h1 {
+      font-family: var(--font-serif);
+      font-size: 3.4rem;
+      color: var(--ink);
+      margin-bottom: 0.85rem;
+      line-height: 1.15;
+    }
+
+    .title-slide .hero-desc {
+      font-size: 1.3rem;
+      color: var(--muted);
+      max-width: 820px;
+      line-height: 1.55;
+      margin-bottom: 2.5rem;
+    }
+
+    .title-slide .meta-box {
+      display: flex;
+      gap: 2.5rem;
+      background: #ffffff;
+      padding: 1rem 2.5rem;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+    }
+
+    .title-slide .meta-box strong {
+      color: var(--teal);
+    }
+
+    /* Footer Navigation */
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      margin-top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: #fff;
+    }
+
+    .btn-nav {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .btn-nav:hover {
+      background: var(--teal);
+      border-color: var(--teal);
+    }
+
+    .btn-nav:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Presenter Notes Modal */
+    .notes-panel {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 360px;
+      background: #173436;
+      color: #F7F6F2;
+      padding: 1.25rem;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.15);
+      font-size: 0.85rem;
+      line-height: 1.5;
+      display: none;
+      z-index: 100;
+    }
+
+    .notes-panel.visible {
+      display: block;
+    }
+
+    .notes-panel h4 {
+      color: #c29d38;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .controls-bar, .notes-panel {
+        display: none !important;
+      }
+      .deck-container {
+        box-shadow: none;
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+      }
+      .slide {
+        position: relative;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        page-break-after: always;
+        height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="deck-container" id="deck">
+
+    <!-- SLIDE 1: Title -->
+    <div class="slide title-slide active" data-notes="Welcome everyone. Today I am presenting Harbour, a multi-tenant facility and space operations platform built as my comprehensive Capstone project. Harbour bridges the persistent gap between property leadership, on-ground maintenance staff, and facility residents.">
+      <div class="hero-logo">
+        <div class="hero-logo-box">H</div>
+        <span>Harbour</span>
+      </div>
+      <h1>Building & Space Operations Platform</h1>
+      <p class="hero-desc">
+        An enterprise-grade, multi-tenant SaaS application designed to streamline facility maintenance, role-based workflows, resident experiences, and space governance.
+      </p>
+      <div class="meta-box">
+        <span><strong>Project:</strong> Capstone Defense</span>
+        <span><strong>Platform:</strong> FastAPI · React · SQLAlchemy · TypeScript</span>
+        <span><strong>Presenter:</strong> Engineering Team</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: Problem Statement -->
+    <div class="slide" data-notes="Modern facilities operate on broken, disconnected systems. WhatsApp groups, paper sign-in sheets, and generic spreadsheets cause untracked work orders, long resolution cycles, and zero executive visibility. Harbour solves this by creating a single, cohesive source of truth.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">The Problem in Modern Facility Operations</h2>
+        </div>
+        <span class="slide-category">Problem Statement</span>
+      </div>
+      <div class="slide-body grid-2">
+        <div class="card highlight">
+          <span class="pill">Operational Chaos</span>
+          <h3 class="card-title">Fragmented Communication</h3>
+          <p class="card-text">
+            Complaints, maintenance tickets, and bookings are scattered across instant messages, phone calls, and manual registers—resulting in lost requests, delayed responses, and tenant frustration.
+          </p>
+          <ul class="bullet-list" style="margin-top: 1rem;">
+            <li>Zero accountability across field personnel and contractors</li>
+            <li>Lack of real-time status visibility for residents and staff</li>
+            <li>No historical audit trail for asset depreciation or recurring faults</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <span class="pill">Enterprise Bottleneck</span>
+          <h3 class="card-title">Lack of Multi-Tenant Scoping & Agility</h3>
+          <p class="card-text">
+            Existing software packages are either rigid one-size-fits-all tools or excessively complex legacy ERPs that fail to support diverse operating environments (hostels, offices, residential societies).
+          </p>
+          <ul class="bullet-list" style="margin-top: 1rem;">
+            <li>No isolation between multiple facilities under one enterprise</li>
+            <li>Inflexible dashboards that cannot adapt to role requirements</li>
+            <li>Absence of repair duration tracking and SLA monitoring</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 2 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: The Solution -->
+    <div class="slide" data-notes="Harbour introduces an integrated operations platform structured around 5 clear stakeholder roles. It provides full-lifecycle work orders, intelligent QR scanning, customizable portals, and executive repair-time analytics.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">The Solution: The Harbour Operations Studio</h2>
+        </div>
+        <span class="slide-category">System Overview</span>
+      </div>
+      <div class="slide-body grid-3">
+        <div class="card">
+          <span class="pill">Core Workflow</span>
+          <h3 class="card-title">Automated Work Order Engine</h3>
+          <p class="card-text">
+            End-to-end transactional lifecycle from resident ticket creation to manager triage, staff assignment, work notes, and confirmed resolution.
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill">Smart Hardware Link</span>
+          <h3 class="card-title">Room & Asset QR Infrastructure</h3>
+          <p class="card-text">
+            Manager-generated cryptographic QR codes placed on physical rooms and appliances for zero-friction issue reporting and staff on-call triage.
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill">Tailored UX</span>
+          <h3 class="card-title">Dynamic Experience Engine</h3>
+          <p class="card-text">
+            Section-wise drag-and-drop customization, multi-property terminology presets, and real-time live preview of resident portals.
+          </p>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 1rem; background: var(--teal-subtle); border-color: rgba(40,75,61,0.2);">
+        <p style="font-size: 0.95rem; color: var(--teal); font-weight: 600;">
+          Designed with architectural restraint: calm warm surfaces, precision editorial typography, and high-performance server-enforced security boundaries.
+        </p>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 3 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: Five User Profiles -->
+    <div class="slide" data-notes="Harbour enforces a 5-tier Role-Based Access Control matrix. From platform-wide governance to tenant-level administration, operational managers, field staff, and day-to-day residents.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">Multi-Tenant Role Hierarchy</h2>
+        </div>
+        <span class="slide-category">Security & Access Control</span>
+      </div>
+      <div class="slide-body grid-2">
+        <div class="card">
+          <span class="pill">Tier 1: Global Governance</span>
+          <h3 class="card-title">Platform Administrator</h3>
+          <p class="card-text">
+            Global governance across all organizations. Manages company provisioning, tenant suspension, organization admin invitations, and platform audit streams.
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill">Tier 2: Enterprise Leadership</span>
+          <h3 class="card-title">Organisation Administrator</h3>
+          <p class="card-text">
+            Executive Control Centre: oversight of all personnel, property infrastructure, building performance breakdowns, and MTTR repair-time analytics.
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill">Tier 3: Operational Command</span>
+          <h3 class="card-title">Facility Manager</h3>
+          <p class="card-text">
+            Direct operations triage, staff assignment/reassignment, space management, announcement broadcasts, and resident portal layout configuration.
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill">Tier 4 & 5: Field & Tenants</span>
+          <h3 class="card-title">Staff & Residents / Members</h3>
+          <p class="card-text">
+            <strong>Staff:</strong> Work order queues, hold/resume notes, repair timelines.<br>
+            <strong>Residents:</strong> Issue submission with photos, space reservations, announcements, and direct messaging.
+          </p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 4 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: Architecture & Tech Stack -->
+    <div class="slide" data-notes="Here is our end-to-end architectural stack. FastAPI powers the backend with async performance and Pydantic schemas. React with Vite and strict TypeScript powers the frontend. SQLite / PostgreSQL handles relational multi-tenant isolation.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">System Architecture & Technology Stack</h2>
+        </div>
+        <span class="slide-category">Engineering Foundation</span>
+      </div>
+      <div class="slide-body grid-3">
+        <div class="card">
+          <span class="pill">Backend Core</span>
+          <h3 class="card-title">FastAPI & Python 3.13</h3>
+          <ul class="bullet-list">
+            <li>High-concurrency async endpoints</li>
+            <li>Strict Pydantic v2 validation models</li>
+            <li>Argon2 password hashing & signed JWT tokens</li>
+            <li>Modular service-layer architecture</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="pill">Database & ORM</span>
+          <h3 class="card-title">SQLAlchemy 2.0 & Alembic</h3>
+          <ul class="bullet-list">
+            <li>Relational multi-tenant data schemas</li>
+            <li>Automated migrations via Alembic</li>
+            <li>Strict CheckConstraints & foreign key cascading</li>
+            <li>JSON configuration storage for layout drafts</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="pill">Frontend Client</span>
+          <h3 class="card-title">React 18 & Strict TypeScript</h3>
+          <ul class="bullet-list">
+            <li>Vite build toolchain (< 3s production build)</li>
+            <li>HTML5 drag-and-drop with keyboard accessibility</li>
+            <li>React ErrorBoundaries for fault tolerance</li>
+            <li>Bespoke CSS tokens & Dark Mode system</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 5 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: Maintenance Engine & QR Workflow -->
+    <div class="slide" data-notes="The core of facility operations is maintenance. Harbour implements a finite-state machine that guarantees tickets follow strict transitions. Together with room QR codes, reporting an issue takes less than 10 seconds.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">Maintenance Engine & QR Infrastructure</h2>
+        </div>
+        <span class="slide-category">Core Module 1</span>
+      </div>
+      <div class="slide-body">
+        <div class="flow-steps">
+          <div class="flow-step">
+            <span class="step-num">1</span>
+            <h4>Report & QR Scan</h4>
+            <p>Resident scans room QR code or submits ticket with photo attachments.</p>
+          </div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">
+            <span class="step-num">2</span>
+            <h4>Manager Triage</h4>
+            <p>Manager reviews priority, checks staff availability, and assigns technician.</p>
+          </div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">
+            <span class="step-num">3</span>
+            <h4>Staff Execution</h4>
+            <p>Technician starts work, logs notes, or pauses with structured hold reasons.</p>
+          </div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-step">
+            <span class="step-num">4</span>
+            <h4>Audit & Resolution</h4>
+            <p>Completed with notes, repair timers recorded, and resident notified.</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top: 1.5rem;">
+          <div class="card">
+            <h4 style="font-family: var(--font-serif); margin-bottom: 0.3rem;">Strict Transactional State Machine</h4>
+            <p class="card-text">
+              Status flow: <code>OPEN</code> &rarr; <code>ASSIGNED</code> &rarr; <code>IN_PROGRESS</code> &rarr; <code>ON_HOLD</code> &rarr; <code>COMPLETED</code> / <code>CANCELLED</code>. Prevents invalid state jumps.
+            </p>
+          </div>
+          <div class="card">
+            <h4 style="font-family: var(--font-serif); margin-bottom: 0.3rem;">Secure Private File Storage</h4>
+            <p class="card-text">
+              MIME magic-number validation, SHA-256 deduplication, per-tenant scoping, and authenticated streaming to protect sensitive building photos.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 6 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: Resident Experience Engine -->
+    <div class="slide" data-notes="Property managers can completely tailor the resident experience through 4 dedicated tabs. They can reorder layout items, toggle 7 core resident modules, switch terminology presets, and preview changes in real time before publishing.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">Resident Experience Management Engine</h2>
+        </div>
+        <span class="slide-category">Core Module 2</span>
+      </div>
+      <div class="slide-body grid-4">
+        <div class="card">
+          <span class="pill">Tab A</span>
+          <h3 class="card-title">Layout & Order</h3>
+          <p class="card-text">
+            Drag-and-drop ordering of resident sections. Toggle visibility and customize section display titles with immediate local feedback.
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill">Tab B</span>
+          <h3 class="card-title">Resident Sections</h3>
+          <p class="card-text">
+            Directory of all 7 resident modules (Announcements, Maintenance, Info Hub, Bookings, Messages, Spaces, Buildings) with status summaries.
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill">Tab C</span>
+          <h3 class="card-title">Presets & Styling</h3>
+          <p class="card-text">
+            One-click terminology presets (Student Housing, Co-living, Residential, Commercial) with option to preserve custom labels.
+          </p>
+        </div>
+        <div class="card">
+          <span class="pill">Tab D</span>
+          <h3 class="card-title">Live Preview</h3>
+          <p class="card-text">
+            Pixel-accurate preview showing the exact resident view based on unpublished drafts before pushing live to tenants.
+          </p>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 1rem; border-left: 4px solid var(--teal);">
+        <p style="font-size: 0.9rem; color: var(--ink);">
+          <strong>Private Drafts vs. Published State:</strong> Draft changes remain completely isolated in <code>dashboard_layouts.draft</code> until explicitly published, ensuring zero tenant downtime during configuration changes.
+        </p>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 7 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: Personalization & DND -->
+    <div class="slide" data-notes="Every authenticated user across any role can personalize their navigation. We replaced primitive Up/Down buttons with a modern section-wise drag-and-drop layout manager that synchronizes directly with the sidebar.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">Section-Wise Drag-and-Drop Personalization</h2>
+        </div>
+        <span class="slide-category">Core Module 3</span>
+      </div>
+      <div class="slide-body grid-2">
+        <div class="card">
+          <span class="pill">UX Evolution</span>
+          <h3 class="card-title">From Flat Lists to Hierarchical Sections</h3>
+          <p class="card-text">
+            Replaced disconnected flat lists and cumbersome Up/Down buttons with an intuitive, category-aware drag-and-drop builder:
+          </p>
+          <ul class="bullet-list" style="margin-top: 0.75rem;">
+            <li><strong>Section 1:</strong> Overview & Operations</li>
+            <li><strong>Section 2:</strong> Property & Spaces</li>
+            <li><strong>Section 3:</strong> Communication</li>
+            <li><strong>Section 4:</strong> People & Access</li>
+            <li><strong>Section 5:</strong> Configuration & Customization</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="pill">Engineering Highlights</span>
+          <h3 class="card-title">Sidebar Synchronization & Accessibility</h3>
+          <ul class="bullet-list">
+            <li><strong>Direct Sidebar Sync:</strong> Saving personal preferences updates the active left sidebar navigation instantaneously.</li>
+            <li><strong>Full Keyboard Control:</strong> Draggable cards support tab navigation and arrow-key reordering for accessibility compliance.</li>
+            <li><strong>Scoped Storage:</strong> Personal layouts are stored in <code>user_dashboard_preferences</code>, ensuring a user's preferences never leak into other accounts.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 8 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: Org Admin Control Centre -->
+    <div class="slide" data-notes="The Organisation Admin Control Centre provides executives with deep visibility into facility performance. It calculates real-time MTTR, acknowledgment speed, and staff workloads.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">Executive Control Centre & Repair Analytics</h2>
+        </div>
+        <span class="slide-category">Core Module 4</span>
+      </div>
+      <div class="slide-body grid-3">
+        <div class="card highlight">
+          <h3 class="card-title">Real-Time Operational KPIs</h3>
+          <p class="card-text">
+            Instant counting of active members across roles, building inventory, room counts, and active vs. overdue maintenance requests.
+          </p>
+        </div>
+        <div class="card highlight">
+          <h3 class="card-title">Repair-Time Analytics (MTTR)</h3>
+          <p class="card-text">
+            Precise calculation of:
+          </p>
+          <ul class="bullet-list" style="margin-top: 0.5rem; font-size: 0.85rem;">
+            <li>Average time to acknowledge</li>
+            <li>Average time to assign</li>
+            <li>Active technician repair duration</li>
+            <li>Total time to resolution</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <h3 class="card-title">Building & Staff Reports</h3>
+          <p class="card-text">
+            Identifies top recurring problem rooms, 14-day complaint trends, and workload distribution across all maintenance technicians.
+          </p>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 1rem; background: #fff;">
+        <p style="font-size: 0.92rem; color: var(--muted);">
+          <strong>Enterprise Data Export:</strong> One-click downloadable operational reports in standard <code>CSV</code> and <code>JSON</code> formats for enterprise auditing and executive reviews.
+        </p>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 9 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 10: Security, Reliability & Rigor -->
+    <div class="slide" data-notes="Harbour was built with production rigor. We enforce multi-tenant scoping at every SQL query, handle errors gracefully with React ErrorBoundaries, and maintain 100% test coverage on critical paths.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">Multi-Tenancy, Security & Production Rigor</h2>
+        </div>
+        <span class="slide-category">Quality & Reliability</span>
+      </div>
+      <div class="slide-body grid-2">
+        <div class="card">
+          <span class="pill">Data Protection</span>
+          <h3 class="card-title">Multi-Tenant Isolation</h3>
+          <ul class="bullet-list">
+            <li>Strict foreign key binding to <code>organization_id</code> across all operational records.</li>
+            <li>Server-side authorization guards prevent cross-tenant data leaks.</li>
+            <li>Audited admin actions recorded in immutable <code>audit_logs</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="pill">Application Resilience</span>
+          <h3 class="card-title">Defensive Frontend & Error Boundaries</h3>
+          <ul class="bullet-list">
+            <li>Global React <code>ErrorBoundary</code> prevents white-screen crashes from unexpected runtime exceptions.</li>
+            <li>Safe fallback structures ensure smooth degradation during network disruptions.</li>
+            <li>Automated test suite validates authentication, workflows, and state transitions.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 10 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: Real-World Workflow Walkthrough -->
+    <div class="slide" data-notes="Let's trace a real scenario: a pipe bursts in Room 204. The resident reports it in seconds via QR. The manager assigns an on-duty plumber. The plumber executes the repair, and executive metrics update in real-time.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">End-to-End Workflow Demonstration</h2>
+        </div>
+        <span class="slide-category">Live Scenario</span>
+      </div>
+      <div class="slide-body">
+        <div class="flow-steps">
+          <div class="flow-step" style="border-top: 3px solid var(--teal);">
+            <h4 style="margin-top: 0.2rem;">Resident Reports</h4>
+            <p>Scans Room 204 QR code. Uploads photo of water leak. Ticket marked HIGH priority.</p>
+          </div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step" style="border-top: 3px solid var(--teal);">
+            <h4 style="margin-top: 0.2rem;">Manager Triage</h4>
+            <p>Notification arrives. Manager reviews issue in Operations queue and assigns Technician Keshav.</p>
+          </div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step" style="border-top: 3px solid var(--teal);">
+            <h4 style="margin-top: 0.2rem;">Staff Resolves</h4>
+            <p>Keshav taps 'Start Repair', replaces valve, enters completion notes, and marks resolved.</p>
+          </div>
+          <span class="flow-arrow">&rarr;</span>
+          <div class="flow-step" style="border-top: 3px solid var(--teal);">
+            <h4 style="margin-top: 0.2rem;">Executive Metric</h4>
+            <p>Org Admin Control Centre records 18-minute total resolution time into monthly SLA graphs.</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top: 1.5rem; background: #fff;">
+          <h4 style="font-family: var(--font-serif); margin-bottom: 0.4rem; color: var(--teal);">Demonstrated Advantages Over Legacy Systems:</h4>
+          <p class="card-text">
+            Eliminates phone tag, captures verifiable timestamps at every step, guarantees photographic proof of repair, and builds a long-term maintenance history for every room in the property.
+          </p>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 11 of 12</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 12: Roadmap & Conclusion -->
+    <div class="slide" data-notes="In conclusion, Harbour delivers a reliable, production-ready operational platform. Looking ahead, our roadmap includes cloud object storage, AI maintenance classification, and mobile push notifications. Thank you, and I welcome your questions.">
+      <div class="slide-header">
+        <div>
+          <span class="brand-tag"><span class="brand-icon">H</span> Harbour</span>
+          <h2 class="slide-title">Conclusion & Future Roadmap</h2>
+        </div>
+        <span class="slide-category">Looking Ahead</span>
+      </div>
+      <div class="slide-body grid-2">
+        <div class="card highlight">
+          <span class="pill">Future Enhancements</span>
+          <h3 class="card-title">Platform Roadmap</h3>
+          <ul class="bullet-list">
+            <li><strong>Cloud Storage:</strong> Direct integration with AWS S3 / Cloudflare R2 for media scale.</li>
+            <li><strong>AI Triage:</strong> Automated image classification of repair tickets to auto-suggest priority and contractor trades.</li>
+            <li><strong>Push Notifications:</strong> Native SMS and WhatsApp alerts for urgent facility emergencies.</li>
+            <li><strong>IoT Integration:</strong> Smart meter alerts directly auto-spawning maintenance tickets.</li>
+          </ul>
+        </div>
+        <div class="card" style="background: linear-gradient(135deg, #173436 0%, #284b3d 100%); color: #fff;">
+          <h3 style="font-family: var(--font-serif); font-size: 1.6rem; margin-bottom: 0.75rem; color: #fff;">
+            Harbour Operations Studio
+          </h3>
+          <p style="font-size: 0.95rem; line-height: 1.6; color: #e0ddd5; margin-bottom: 1.5rem;">
+            A robust, scalable, and beautifully designed Capstone project proving modern architectural principles in facility management.
+          </p>
+          <div style="border-top: 1px solid rgba(255,255,255,0.2); padding-top: 1rem;">
+            <p style="font-size: 1.1rem; font-family: var(--font-serif); color: #c29d38;">
+              Thank you! Questions & Discussion
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-footer">
+        <span>Harbour · Architectural Operations Studio</span>
+        <span>Slide 12 of 12</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation & Controls -->
+  <div class="controls-bar">
+    <button class="btn-nav" id="prevBtn" onclick="changeSlide(-1)">&#8592; Previous</button>
+    <span id="slideIndicator" style="font-family: var(--font-mono); font-size: 0.9rem;">Slide 1 / 12</span>
+    <button class="btn-nav" id="nextBtn" onclick="changeSlide(1)">Next &#8594;</button>
+    <button class="btn-nav" onclick="toggleNotes()">Speaker Notes (N)</button>
+    <button class="btn-nav" onclick="toggleFullscreen()">Fullscreen (F)</button>
+    <button class="btn-nav" onclick="window.print()">Print / Export PDF</button>
+  </div>
+
+  <!-- Presenter Notes Box -->
+  <div class="notes-panel" id="notesPanel">
+    <h4>
+      <span>Speaker Notes</span>
+      <span style="cursor:pointer;" onclick="toggleNotes()">✕</span>
+    </h4>
+    <p id="notesContent">Welcome to the presentation.</p>
+  </div>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const indicator = document.getElementById('slideIndicator');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const notesPanel = document.getElementById('notesPanel');
+    const notesContent = document.getElementById('notesContent');
+
+    function updateSlide() {
+      slides.forEach((slide, idx) => {
+        slide.classList.remove('active', 'prev');
+        if (idx === currentSlide) {
+          slide.classList.add('active');
+          const notes = slide.getAttribute('data-notes') || 'No notes for this slide.';
+          notesContent.textContent = notes;
+        } else if (idx < currentSlide) {
+          slide.classList.add('prev');
+        }
+      });
+
+      indicator.textContent = `Slide ${currentSlide + 1} / ${totalSlides}`;
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === totalSlides - 1;
+    }
+
+    function changeSlide(direction) {
+      const nextIndex = currentSlide + direction;
+      if (nextIndex >= 0 && nextIndex < totalSlides) {
+        currentSlide = nextIndex;
+        updateSlide();
+      }
+    }
+
+    function toggleNotes() {
+      notesPanel.classList.toggle('visible');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space' || e.key === 'PageDown') {
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        changeSlide(-1);
+      } else if (e.key.toLowerCase() === 'n') {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'f') {
+        toggleFullscreen();
+      }
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>

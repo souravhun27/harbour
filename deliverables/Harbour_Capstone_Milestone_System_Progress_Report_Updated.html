@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HARBOUR — Capstone Project Progress Report (Updated)</title>
+<style>
+  :root {
+    --primary: #173436;
+    --primary-light: #245E57;
+    --teal: #36766D;
+    --teal-bg: #E8F2EF;
+    --bg-page: #F7F6F2;
+    --surface: #FFFFFF;
+    --border: #DFDFD6;
+    --text-main: #1C2826;
+    --text-muted: #586968;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--text-main);
+    background: var(--bg-page);
+    margin: 0;
+    padding: 40px 20px;
+  }
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--surface);
+    padding: 60px 80px;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 1px solid var(--border);
+  }
+  h1, h2, h3, h4 {
+    color: var(--primary);
+    font-weight: 700;
+  }
+  h1 {
+    font-size: 2.2rem;
+    border-bottom: 2px solid var(--teal);
+    padding-bottom: 12px;
+    margin-top: 0;
+  }
+  h2 {
+    font-size: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-top: 36px;
+  }
+  h3 {
+    font-size: 1.2rem;
+    margin-top: 24px;
+    color: var(--primary-light);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 0.95rem;
+  }
+  th, td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  th {
+    background: var(--teal-bg);
+    color: var(--primary);
+    font-weight: 600;
+  }
+  tr:nth-child(even) {
+    background: #FAFAFA;
+  }
+  code, pre {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 0.9rem;
+  }
+  code {
+    background: #EFEFEA;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--primary);
+  }
+  pre {
+    background: #1E292B;
+    color: #E6F0EE;
+    padding: 16px 20px;
+    border-radius: 6px;
+    overflow-x: auto;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+  blockquote {
+    border-left: 4px solid var(--teal);
+    margin: 16px 0;
+    padding: 8px 16px;
+    background: var(--teal-bg);
+    color: var(--primary);
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    margin: 16px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .header-badge {
+    display: inline-block;
+    background: var(--teal-bg);
+    color: var(--teal);
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  @media print {
+    body { background: #FFF; padding: 0; }
+    .container { box-shadow: none; border: none; padding: 20px; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header-badge">Capstone Progress &amp; Milestone Evaluation</div>
+  <h1 id="harbour-building-space-operations-platform">HARBOUR: Building
+&amp; Space Operations Platform</h1>
+<p><strong>CAPSTONE PROJECT — MILESTONE &amp; COMPREHENSIVE SYSTEM
+PROGRESS REPORT</strong><br />
+<em>“Spaces, Running Smoothly.”</em></p>
+<p><strong>Implementation Baseline:</strong> Phases 1–18 · Work Packages
+1 &amp; 2 · 5 Personas · 375 Automated Tests<br />
+<strong>Report Date:</strong> November 20, 2026<br />
+<strong>Authors:</strong> Nimish Lohia · Prakhar Swaroop<br />
+<strong>Target Evaluation:</strong> Capstone Milestone &amp; Technical
+Defense Evaluation</p>
+<hr />
+<h2 id="document-guide-evaluation-deliverables-index">Document Guide
+&amp; Evaluation Deliverables Index</h2>
+<p>This report provides a formal, comprehensive technical report of the
+Harbour platform for capstone committee review, supervisor evaluation,
+and architectural defense. Every deliverable requested for the
+evaluation milestone is explicitly addressed:</p>
+<ol type="1">
+<li><strong>Finalized System Requirements</strong> (Functional,
+Non-Functional, Role Matrices) <span class="math inline">→</span>
+<em>Section 5</em></li>
+<li><strong>System Architecture and Design</strong> (Layered
+Client-Server Architecture) <span class="math inline">→</span>
+<em>Section 6</em></li>
+<li><strong>Use-Case, UML, DFD, and Process Flow Diagrams</strong> <span
+class="math inline">→</span> <em>Section 7</em></li>
+<li><strong>Database &amp; Relational Data Design</strong> (Alembic
+Migrations, Composite Keys) <span class="math inline">→</span>
+<em>Section 8</em></li>
+<li><strong>Module and Component Design</strong> (Frontend Shell,
+ErrorBoundaries, Backend Services) <span class="math inline">→</span>
+<em>Section 9</em></li>
+<li><strong>Technology Implementation</strong> (FastAPI, React 19,
+SQLAlchemy, Security Hardening) <span class="math inline">→</span>
+<em>Section 10</em></li>
+<li><strong>Working MVP, Prototype, and Proof of Concept</strong> <span
+class="math inline">→</span> <em>Section 11</em></li>
+<li><strong>Test Cases and Initial Validation</strong> (375 Automated
+Tests: 288 Backend + 87 Frontend) <span class="math inline">→</span>
+<em>Section 12</em></li>
+<li><strong>User and Stakeholder Feedback</strong> (Persona Walkthroughs
+&amp; Usability Refinements) <span class="math inline">→</span>
+<em>Section 13</em></li>
+<li><strong>Updated Risk Analysis &amp; Mitigations</strong> <span
+class="math inline">→</span> <em>Section 14</em></li>
+<li><strong>Performance, Concurrency, and Accuracy Results</strong>
+<span class="math inline">→</span> <em>Section 15</em></li>
+<li><strong>Screenshots and Demonstration Evidence</strong> <span
+class="math inline">→</span> <em>Section 16</em></li>
+<li><strong>Statement of Work Completed and Work Remaining</strong>
+<span class="math inline">→</span> <em>Section 17</em></li>
+<li><strong>Conclusion &amp; Capstone Defense Checklist</strong> <span
+class="math inline">→</span> <em>Section 18 &amp; Appendix A</em></li>
+</ol>
+<hr />
+<h1 id="executive-summary-project-overview">1. Executive Summary &amp;
+Project Overview</h1>
+<p>Harbour is an enterprise-grade, multi-tenant web application
+engineered to coordinate daily building and shared-space operations
+across residential, commercial, and institutional properties—including
+student housing (hostels), co-living hubs, residential apartment
+complexes, commercial offices, healthcare facilities, and boutique
+hospitality spaces.</p>
+<p>Modern property operations suffer from chronic communication
+fragmentation: maintenance complaints are submitted through informal
+messaging apps, shared amenity bookings are recorded on manual
+spreadsheets, paper notice boards are overlooked, and facility managers
+lack visibility into staff productivity and asset lifecycles.</p>
+<p>Harbour establishes a unified, tenant-isolated operational workspace.
+The platform connects five core operational personas: 1.
+<strong>Resident / Tenant:</strong> Self-service portal to submit
+multi-issue complaints, monitor live repair timelines, scan room/asset
+QR codes, reserve communal amenities, and review building announcements.
+2. <strong>Maintenance Staff:</strong> Mobile-responsive queue to triage
+assigned jobs, log chronological work notes, execute status transitions
+(Start, Hold, Resume, Complete), and inspect room repair histories. 3.
+<strong>Organization Manager:</strong> Centralized triage console to
+assign tasks based on staff eligibility, manage building structures,
+publish audience-targeted announcements, configure resident dashboard
+layouts, and review operational analytics. 4. <strong>Organization
+Administrator (<code>ORGANIZATION_ADMIN</code>):</strong> Dedicated
+executive oversight centre to inspect organization-wide SLAs, Mean Time
+to Resolution (MTTR), active manager assignments, staff workload
+distribution, and administrative member governance. 5. <strong>Platform
+Administrator (<code>PLATFORM_ADMIN</code>):</strong> Cross-tenant
+infrastructure console to oversee organization lifecycles, manage
+platform-wide feature flags, review audit logs, and safeguard
+multi-tenant data boundaries.</p>
+<p><strong>Current Implementation Baseline:</strong><br />
+This document represents an implementation baseline comprising
+<strong>18 development phases</strong>, two major domain work packages
+(<strong>WP1 Building Hierarchy</strong> and <strong>WP2 Multi-Issue
+Complaints</strong>), an <strong>Executive Organization Control
+Centre</strong>, a <strong>4-Tab Resident Dashboard Management
+Centre</strong>, a <strong>Section-Wise Drag-and-Drop Navigation
+Engine</strong>, <strong>React 19 ErrorBoundary</strong> resilience
+wrappers, and <strong>375 automated unit and integration tests</strong>
+(288 backend pytest tests and 87 frontend vitest tests across 14 test
+suites).</p>
+<hr />
+<h1 id="problem-statement-operational-context">2. Problem Statement
+&amp; Operational Context</h1>
+<p>In communal living and commercial facilities, operational
+coordination breakdowns create severe friction between occupants,
+on-site staff, and facility leadership:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Operational Challenge</th>
+<th>Root Cause in Conventional Workflows</th>
+<th>Realized Impact in Facility Operations</th>
+<th>Harbour Architectural Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lack of Ownership &amp; Visibility</strong></td>
+<td>Maintenance requests sent via WhatsApp, paper slips, or ad-hoc
+emails lack a deterministic state machine.</td>
+<td>Residents have no visibility into assignment status or repair
+schedules, leading to duplicate inquiries and frustration.</td>
+<td>Strict state transitions (<code>OPEN</code> <span
+class="math inline">→</span> <code>ASSIGNED</code> <span
+class="math inline">→</span> <code>IN_PROGRESS</code> <span
+class="math inline">→</span> <code>COMPLETED</code>) with immutable
+audit histories and status timelines.</td>
+</tr>
+<tr>
+<td><strong>Inefficient Staff Handoffs</strong></td>
+<td>Managers assign tasks verbally or through disconnected messaging
+threads.</td>
+<td>Tasks are forgotten, staff workloads are unbalanced, and past repair
+history for problematic assets is lost.</td>
+<td>Real-time triage queues, staff eligibility checks, append-only work
+notes, and asset-linked historical records.</td>
+</tr>
+<tr>
+<td><strong>Booking &amp; Amenity Conflicts</strong></td>
+<td>Shared spaces (study rooms, event halls, gyms) rely on paper
+logbooks or static calendars.</td>
+<td>Double-bookings occur frequently; time zone discrepancies cause
+disputes; capacity limits are ignored.</td>
+<td>Timezone-aware half-open interval validation
+(<code>[start, end)</code>) with transactional conflict detection and
+capacity enforcement.</td>
+</tr>
+<tr>
+<td><strong>Data Leakage &amp; Weak Boundaries</strong></td>
+<td>Spreadsheets and group chats expose occupant contact details,
+complaint histories, and cross-property records.</td>
+<td>Privacy violations, lack of compliance with data protection
+standards, and unauthorized access across organizations.</td>
+<td>Strict multi-tenant isolation via composite database foreign keys,
+JWT token verification, and role-scoped API dependencies.</td>
+</tr>
+<tr>
+<td><strong>Administrative Disconnection</strong></td>
+<td>Property executive boards lack real-time visibility into operational
+bottlenecks and SLA breaches.</td>
+<td>Managers operate without oversight; recurrent equipment failures go
+unnoticed; response metrics cannot be validated.</td>
+<td>Dedicated Organization Control Centre with real-time MTTR, triage
+rates, manager oversight, and staff workload distribution.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Scope Boundary:</strong><br />
+Harbour provides software-based workflow coordination, auditability, and
+data isolation. It does not replace emergency 911/emergency dispatch
+services, guarantee physical on-site response times, or perform
+automated hardware-level IoT fault diagnostics.</p>
+<hr />
+<h1 id="sdg-mapping-sustainable-development-goals-alignment">3. SDG
+Mapping (Sustainable Development Goals Alignment)</h1>
+<p>Harbour’s architectural design aligns with the United Nations
+Sustainable Development Goals (SDGs):</p>
+<pre><code>+---------------------------------------------------------------------------------------+
+|                               UN SUSTAINABLE DEVELOPMENT GOALS                        |
++---------------------------------------------------+-----------------------------------+
+| SDG 11: Sustainable Cities &amp; Communities          | SDG 9: Industry, Innovation &amp;     |
+| (Targets 11.3 &amp; 11.c)                             | Infrastructure (Targets 9.1 &amp; 9.4)|
+| - Prolongs facility &amp; asset lifecycles            | - Digital-first property operations|
+| - Coordinated communal resource sharing           | - Preventative maintenance insights|
+| - Transparent, inclusive resident services        | - Systematic asset tracking via QR|
++---------------------------------------------------+-----------------------------------+</code></pre>
+<ul>
+<li><strong>SDG 11: Sustainable Cities and Communities (Targets 11.3
+&amp; 11.c):</strong><br />
+By digitizing building maintenance lifecycles, tracking equipment
+service histories, and enabling coordinated sharing of communal spaces,
+Harbour supports safer, healthier, and more resilient communal
+settlements.</li>
+<li><strong>SDG 9: Industry, Innovation, and Infrastructure (Targets 9.1
+&amp; 9.4):</strong><br />
+Harbour transforms legacy, paper-based facilities management into a
+digitized, data-driven operational workflow. Detailed asset maintenance
+tracking, room-level complaint aggregation, and deterministic MTTR
+analytics support infrastructure longevity and operational
+efficiency.</li>
+</ul>
+<hr />
+<h1 id="existing-solutions-system-gap-analysis">4. Existing Solutions
+&amp; System Gap Analysis</h1>
+<p>Property operations are typically managed either with generic tools
+or complex enterprise software:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Solution Type</th>
+<th>Common Tools</th>
+<th>Key Strengths</th>
+<th>Operational Vulnerabilities</th>
+<th>Harbour Differentiator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Informal Messaging</strong></td>
+<td>WhatsApp, Telegram, Slack</td>
+<td>Zero learning curve, instant notifications.</td>
+<td>No ticket states, no audit trails, privacy leaks, lost
+messages.</td>
+<td>Structured state machine, private role views, immutable
+history.</td>
+</tr>
+<tr>
+<td><strong>Spreadsheets &amp; Paper</strong></td>
+<td>Excel, Google Sheets, Logbooks</td>
+<td>Low initial cost, flexible formatting.</td>
+<td>Prone to accidental overwrites, no concurrency control, zero role
+isolation.</td>
+<td>ACID transactional database, half-open interval booking validation,
+composite foreign keys.</td>
+</tr>
+<tr>
+<td><strong>Legacy Enterprise CAFM / ERP</strong></td>
+<td>Yardi, RealPage, MRI Software</td>
+<td>Comprehensive accounting, vendor procurement, leasing.</td>
+<td>Prohibitive licensing costs, steep learning curves, poor
+resident/staff mobile experience.</td>
+<td>Modern React 19 UI, role-tailored workspaces, zero bloated
+accounting overhead, drag-and-drop personalization.</td>
+</tr>
+<tr>
+<td><strong>Specialized Ticketing</strong></td>
+<td>Jira Service Desk, Zendesk</td>
+<td>Robust ticket lifecycles, SLA tracking.</td>
+<td>Unaware of physical building hierarchies, no room/asset QR linking,
+no communal space booking.</td>
+<td>Built-in physical spatial hierarchy (Buildings <span
+class="math inline">→</span> Wings <span class="math inline">→</span>
+Floors <span class="math inline">→</span> Rooms <span
+class="math inline">→</span> Assets), integrated QR resolver.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="finalized-system-requirements">5. Finalized System
+Requirements</h1>
+<h2 id="comprehensive-stakeholder-role-matrix">5.1 Comprehensive
+Stakeholder Role Matrix</h2>
+<p>Harbour enforces five distinct, least-privilege personas in addition
+to the system operator:</p>
+<pre><code>[PLATFORM ADMIN] ---&gt; Cross-Tenant Lifecycle, Global Toggles, Platform Audit Logs
+        |
+        v
+[ORGANIZATION ADMIN] ---&gt; Executive Oversight, MTTR/SLAs, Manager Oversight, Admin Invites
+        |
+        v
+[ORGANIZATION MANAGER] -&gt; Operational Triage, Staff Assignment, Spaces, Announcements, 4-Tab Customizer
+        |
+        +-----------------------------------+
+        |                                   |
+        v                                   v
+[MAINTENANCE STAFF]                 [RESIDENT / MEMBER]
+- Active Work Queue                 - Multi-Issue Complaints
+- Chronological Work Notes          - Room/Asset QR Scanning
+- Job Status Transitions            - Space Booking Requests
+- Room On-Call History              - Announcements &amp; FAQs</code></pre>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Persona</th>
+<th>Core Access Scope &amp; Authorized Workflows</th>
+<th>Boundary Guardrails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Resident (<code>RESIDENT</code>)</strong></td>
+<td>Submit multi-issue maintenance requests; upload photo attachments;
+scan room/asset QR codes; request shared space bookings; view published
+announcements and building directory; message managers.</td>
+<td>Strictly restricted to personal requests, personal bookings, and
+published organization information. Cannot access internal work notes,
+staff queues, or other residents’ records.</td>
+</tr>
+<tr>
+<td><strong>Maintenance Staff (<code>STAFF</code>)</strong></td>
+<td>View assigned work orders; access Room On-Call complaint queues;
+update job statuses (<code>IN_PROGRESS</code>, <code>ON_HOLD</code>,
+<code>COMPLETED</code>); append immutable work notes; review personal
+completion metrics.</td>
+<td>Access limited to assigned requests and room histories within their
+assigned organization. Cannot reassign tickets, publish announcements,
+or manage memberships.</td>
+</tr>
+<tr>
+<td><strong>Organization Manager (<code>MANAGER</code>)</strong></td>
+<td>Triage incoming maintenance queue; assign eligible active staff;
+manage buildings, floors, rooms, and assets; generate room QR codes;
+approve/reject space bookings; publish announcements; customize resident
+dashboards via the 4-tab studio.</td>
+<td>Scoped strictly to the active organization. Safeguard rules prevent
+demoting or deactivating the last active manager.</td>
+</tr>
+<tr>
+<td><strong>Organization Administrator
+(<code>ORGANIZATION_ADMIN</code>)</strong></td>
+<td>Executive oversight via the Organization Control Centre; inspect
+real-time MTTR, triage efficiency, and SLA breaches; monitor manager
+oversight and staff workload distribution; invite and assign additional
+organization administrators.</td>
+<td>Highest governance authority within an organization. Safeguard rules
+strictly prevent removing or deactivating the last active administrator
+for an organization.</td>
+</tr>
+<tr>
+<td><strong>Platform Administrator
+(<code>PLATFORM_ADMIN</code>)</strong></td>
+<td>Platform console; manage multi-tenant lifecycles (suspend/reactivate
+organizations and users); inspect cross-organization audit events;
+configure platform-level settings (<code>registration_enabled</code>,
+<code>conversations_enabled</code>).</td>
+<td>Intentionally denied access to private tenant data (maintenance
+requests, resident files, internal chats return HTTP 403
+Forbidden).</td>
+</tr>
+<tr>
+<td><strong>System Operator</strong></td>
+<td>Environment secret management; Alembic migrations; health/readiness
+probe monitoring; automated backup and disaster recovery execution.</td>
+<td>Manages server and database infrastructure without direct
+application session privileges.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="functional-requirements">5.2 Functional Requirements</h2>
+<ol type="1">
+<li><strong>Identity &amp; Authentication:</strong><br />
+Email and password authentication with Argon2id password hashing;
+short-lived HS256 JWT access tokens; cryptographically secure single-use
+password recovery tokens; instant session revocation via
+<code>token_version</code>.</li>
+<li><strong>Organization Administration &amp; Safeguards:</strong><br />
+Secure multi-admin invitation workflows storing SHA-256 token hashes;
+immutable safeguard rule enforcing at least one active Organization
+Administrator per organization (preventing orphaned tenants).</li>
+<li><strong>Executive Organization Control Centre:</strong><br />
+Dedicated operational dashboard computing real-time MTTR, active
+complaint backlogs, triage ratios, manager oversight summaries, and
+staff workload distribution.</li>
+<li><strong>Physical Building Hierarchy &amp; Room
+On-Call:</strong><br />
+Hierarchical spatial modeling (Organization <span
+class="math inline">→</span> Building <span class="math inline">→</span>
+Wing <span class="math inline">→</span> Floor <span
+class="math inline">→</span> Room <span class="math inline">→</span>
+Asset); QR code deep-linking to Room On-Call view for instant
+multi-issue complaint logging and staff resolution.</li>
+<li><strong>Resident Experience 4-Tab Management Studio:</strong><br />
+Manager-controlled customization suite comprising:
+<ul>
+<li><em>Tab A (Layout &amp; Ordering):</em> Reorder top-level dashboard
+sections.</li>
+<li><em>Tab B (Resident Sections):</em> Granular toggles and settings
+for 7 distinct resident modules.</li>
+<li><em>Tab C (Appearance &amp; Presets):</em> Visual theme overrides
+and quick presets.</li>
+<li><em>Tab D (Live Resident Preview):</em> Real-time synchronized
+preview mirroring the resident view.</li>
+</ul></li>
+<li><strong>Cross-Role Section-Wise Drag-and-Drop Personal
+Dashboard:</strong><br />
+Two-level hierarchical customization for Manager, Organization Admin,
+Staff, and Resident profiles:
+<ul>
+<li>Level 1: Category reordering via drag handles.</li>
+<li>Level 2: Item reordering within categories.</li>
+<li>Seamless sidebar navigation synchronization and
+<code>localStorage</code> state persistence.</li>
+</ul></li>
+<li><strong>Maintenance &amp; Multi-Issue Lifecycle:</strong><br />
+Multi-issue complaint submission with per-issue category tags
+(<code>PLUMBING</code>, <code>ELECTRICAL</code>, <code>HVAC</code>,
+<code>STRUCTURAL</code>, <code>FURNITURE</code>, <code>OTHER</code>),
+individual issue resolution tracking, and append-only work note
+logs.</li>
+<li><strong>Timezone-Aware Shared Space Bookings:</strong><br />
+Local wall-clock reservation conversion to UTC; half-open interval
+conflict detection (<code>[start, end)</code>) serialized via
+<code>BEGIN IMMEDIATE</code> transaction locking; capacity limit
+enforcement.</li>
+<li><strong>Communications &amp; Notifications:</strong><br />
+Audience-targeted announcements (All, Residents, Staff) with
+draft/publish workflows; in-app transactional notifications with
+deduplicated event keys.</li>
+<li><strong>Secure File Attachments &amp; QR Resolution:</strong><br />
+MIME magic-byte verification and extension checks; 10 MiB size caps;
+SHA-256 deduplication; files stored outside the web root; protected
+download authorization.</li>
+<li><strong>Deterministic Analytics &amp; Sanitized
+Export:</strong><br />
+Mathematical aggregation of completion rates, resolution durations, and
+backlog trends; RFC 4180 formula-injection-safe CSV export.</li>
+</ol>
+<h2 id="non-functional-requirements">5.3 Non-Functional
+Requirements</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Dimension</th>
+<th>Engineering Standard</th>
+<th>Implementation Mechanism</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Security &amp; Privacy</strong></td>
+<td>OWASP Top 10 compliance, least privilege</td>
+<td>Argon2id hashing, HS256 JWTs, token versions, sliding-window rate
+limiting, HTTP security headers (<code>nosniff</code>,
+<code>DENY</code>).</td>
+</tr>
+<tr>
+<td><strong>Tenant Isolation</strong></td>
+<td>Zero cross-tenant data leakage</td>
+<td>Composite foreign keys <code>(organization_id, id)</code> across all
+domain entities; role-scoped FastAPI dependency checks.</td>
+</tr>
+<tr>
+<td><strong>Fault Tolerance</strong></td>
+<td>Zero white-screen runtime crashes</td>
+<td>React 19 <code>ErrorBoundary</code> wrappers at route, layout, and
+component levels; safe fallback states.</td>
+</tr>
+<tr>
+<td><strong>Concurrency &amp; Integrity</strong></td>
+<td>ACID compliance, conflict prevention</td>
+<td>Transactional writes; <code>BEGIN IMMEDIATE</code> serialization in
+SQLite; unique database constraints.</td>
+</tr>
+<tr>
+<td><strong>Observability</strong></td>
+<td>Request traceability &amp; health monitoring</td>
+<td><code>X-Request-ID</code> correlation logging; <code>/health</code>
+and <code>/ready</code> probes (testing DB connectivity and disk write
+capacity).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="system-architecture-design">6. System Architecture &amp;
+Design</h1>
+<p>Harbour follows a clean, layered client-server architecture with
+strict separation of concerns and well-defined trust boundaries:</p>
+<pre><code>+-----------------------------------------------------------------------------------+
+|                            CLIENT PRESENTATION LAYER                              |
+|   React 19 SPA · Strict TypeScript 5.7 · Vite 6.0 · Responsive Design             |
+|   Role-Tailored Workspaces: Resident · Staff · Manager · Org Admin · Platform     |
+|   React 19 ErrorBoundaries · Drag-and-Drop Navigation Engine · Light/Dark Modes   |
++-----------------------------------------------------------------------------------+
+                                         |
+                                         | HTTPS / JSON / Bearer JWT / X-Request-ID
+                                         v
++-----------------------------------------------------------------------------------+
+|                             API &amp; SECURITY GATEWAY                                |
+|   FastAPI REST Service · Starlette Concurrency · Security Headers (nosniff, DENY) |
+|   Sliding-Window Rate Limiter · CORS Allowlist · JWT Token Version Validator      |
++-----------------------------------------------------------------------------------+
+                                         |
+                                         v
++-----------------------------------------------------------------------------------+
+|                              DOMAIN &amp; SERVICE LAYER                               |
+|   Auth &amp; Password Recovery       · Org Admin Control Centre &amp; SLAs                |
+|   Building Hierarchy &amp; Rooms     · Multi-Issue Maintenance State Machine          |
+|   Shared Space Bookings          · Announcements &amp; In-App Notifications           |
+|   Resident Experience Studio     · File Attachments &amp; QR Resolver                 |
+|   Deterministic Analytics        · Platform Administration &amp; Audit Logs           |
++-----------------------------------------------------------------------------------+
+                     |                                       |
+                     v                                       v
++-----------------------------------+   +-------------------------------------------+
+|       RELATIONAL DATA LAYER       |   |           PRIVATE STORAGE LAYER           |
+|   SQLAlchemy 2.x ORM · Alembic    |   |   Local Protected Filesystem Directory    |
+|   Composite Tenant Constraints    |   |   Validated Attachments (Magic Bytes)     |
+|   Enabled Foreign Key Cascades    |   |   Pre-Generated Room/Asset QR PNGs        |
+|   SQLite (Default) / PostgreSQL   |   |   Stored Outside Public Web Root          |
++-----------------------------------+   +-------------------------------------------+</code></pre>
+<h2 id="architecture-layer-responsibilities">Architecture Layer
+Responsibilities</h2>
+<ol type="1">
+<li><strong>Client Presentation Layer (Frontend):</strong><br />
+Built on React 19, TypeScript, and Vite. Implements role-tailored view
+shells, collapsible left navigation sidebar, accessible modal dialogues,
+section-wise drag-and-drop customization, and React 19 ErrorBoundaries
+to prevent uncaught runtime exceptions from cascading into white-screen
+failures.</li>
+<li><strong>API &amp; Security Gateway:</strong><br />
+FastAPI application enforcing HTTP security headers, request ID
+injection (<code>X-Request-ID</code>), CORS origin verification,
+sliding-window rate limiting on sensitive routes, and JWT token
+authentication.</li>
+<li><strong>Domain &amp; Service Layer:</strong><br />
+Encapsulates all business logic, permission verification, state
+transitions, SLA calculations, booking conflict checks, and
+cryptographic operations.</li>
+<li><strong>Relational Data Layer:</strong><br />
+Managed via SQLAlchemy 2.x and versioned Alembic migrations. Enforces
+referential integrity and composite multi-tenant constraints.</li>
+<li><strong>Private Storage Layer:</strong><br />
+Private on-disk directory storing uploaded attachments and generated QR
+code images outside the web server root, accessible only through
+authenticated, access-controlled API endpoints.</li>
+</ol>
+<hr />
+<h1 id="uml-use-case-dfd-and-process-flow-diagrams">7. UML, Use-Case,
+DFD, and Process Flow Diagrams</h1>
+<h2 id="cross-role-use-case-diagram">7.1 Cross-Role Use Case
+Diagram</h2>
+<pre class="text"><code>                  +---------------------------------------------------------+
+                  |                     HARBOUR PLATFORM                    |
+                  +---------------------------------------------------------+
+
+  (Resident) ------&gt; [Submit Multi-Issue Complaint]
+             ------&gt; [Upload Photo Evidence]
+             ------&gt; [Scan Room/Asset QR Code]
+             ------&gt; [Request Space Booking]
+             ------&gt; [Customize Resident Navigation (DND)]
+
+  (Staff)    ------&gt; [View Active Assigned Jobs]
+             ------&gt; [Inspect Room On-Call History]
+             ------&gt; [Start / Hold / Resume / Complete Task]
+             ------&gt; [Append Immutable Work Note]
+             ------&gt; [Customize Staff Navigation (DND)]
+
+  (Manager)  ------&gt; [Triage Maintenance Queue]
+             ------&gt; [Assign Active Eligible Staff]
+             ------&gt; [Manage Buildings, Rooms &amp; Assets]
+             ------&gt; [Publish Audience Announcement]
+             ------&gt; [Configure 4-Tab Resident Dashboard]
+             ------&gt; [Export Sanitized Analytics CSV]
+
+  (Org Admin) -----&gt; [Access Organization Control Centre]
+             ------&gt; [Monitor MTTR &amp; Resolution SLAs]
+             ------&gt; [Audit Manager Triage Activity]
+             ------&gt; [Monitor Staff Workload Imbalance]
+             ------&gt; [Invite &amp; Assign Org Admins]
+             ------&gt; [Enforce Last-Admin Removal Safeguard]
+
+  (Platform) ------&gt; [Manage Organization Lifecycle]
+             ------&gt; [Inspect Cross-Tenant Audit Log]
+             ------&gt; [Toggle Platform Feature Flags]</code></pre>
+<h2 id="level-0-context-diagram-dfd">7.2 Level 0 Context Diagram
+(DFD)</h2>
+<pre class="text"><code>               +---------------------------------------------------+
+               |                                                   |
+               |                HARBOUR APPLICATION                |
+               |                                                   |
+               +---------------------------------------------------+
+                 ^              ^             ^              ^
+   Credentials   | Maintenance  | Work Notes  | Executive    | Audit
+   &amp; Bookings    | Triage       | &amp; Updates   | Metrics      | Controls
+                 v              v             v              v
+           [ RESIDENT ]    [ MANAGER ]    [ STAFF ]    [ ORG ADMIN ]</code></pre>
+<h2 id="level-1-data-flow-diagram-dfd">7.3 Level 1 Data Flow Diagram
+(DFD)</h2>
+<pre class="text"><code>[ Resident / Staff / Manager / Org Admin ]
+                   |
+                   | 1. HTTP Request + Bearer JWT
+                   v
+         ( 1.0 Auth &amp; Gateway ) &lt;---- [ User &amp; Session Store ]
+                   |
+                   | Authenticated Actor + Org Context
+                   v
+  +----------------+----------------+----------------+----------------+
+  |                                 |                                 |
+  v                                 v                                 v
+( 2.0 Maintenance Service )   ( 3.0 Booking Service )   ( 4.0 Control Centre )
+  |            |                    |                                 |
+  | Writes     | Appends            | Validates                       | Computes
+  v            v                    v                                 v
+[ Requests ] [ Work Notes ]   [ Space Bookings ]            [ Operational KPIs ]
+[ &amp; Issues ] [ &amp; History  ]   [ &amp; Time Intervals ]          [ &amp; Staff Workload ]</code></pre>
+<h2 id="maintenance-issue-state-machine-uml-statechart">7.4 Maintenance
+&amp; Issue State Machine (UML Statechart)</h2>
+<pre class="text"><code>     [ Resident Submits ]
+              |
+              v
+         +----------+
+         |   OPEN   | &lt;-------------------------------+
+         +----------+                                 |
+              |                                       |
+              | Manager Assigns Staff                 |
+              v                                       |
+        +------------+                                |
+        |  ASSIGNED  |                                |
+        +------------+                                | Re-opened
+              |                                       |
+              | Staff Starts Work                     |
+              v                                       |
+       +-------------+        Staff Puts On Hold      |
+       | IN_PROGRESS | ------------------------+      |
+       +-------------+                         |      |
+              |   ^                            v      |
+              |   | Resume Work          +---------+  |
+              |   +--------------------- | ON_HOLD |  |
+              |                          +---------+  |
+              | Staff Resolves All Issues             |
+              v                                       |
+        +-------------+                               |
+        |  COMPLETED  | ------------------------------+
+        +-------------+</code></pre>
+<h2
+id="organization-admin-invitation-escalation-flow-sequence-diagram">7.5
+Organization Admin Invitation &amp; Escalation Flow (Sequence
+Diagram)</h2>
+<pre class="text"><code>Org Admin                 FastAPI Gateway            Platform Service        Database
+   |                             |                          |                    |
+   |-- 1. Invite Admin ---------&gt;|                          |                    |
+   |      (email, name)          |-- 2. Verify Actor Role -&gt;|                    |
+   |                             |      Is Org Admin?       |                    |
+   |                             |                          |-- 3. Hash Token --&gt;| (Save Pending
+   |                             |                          |      SHA-256       |  Invitation)
+   |&lt;-- 4. 201 Created ----------|&lt;-- 5. Return Invite Link-|                    |
+   |      (Copyable Link)        |                          |                    |
+   |                             |                          |                    |
+New Admin User                   |                          |                    |
+   |-- 6. Open /invite/&lt;token&gt; -&gt;|                          |                    |
+   |                             |-- 7. Validate Token ----&gt;|-- Query Hash -----&gt;|
+   |-- 8. Complete Registration-&gt;|                          |                    |
+   |      (Password, Profile)    |-- 9. Create Membership -&gt;|-- Transaction ----&gt;| (Add Org Admin
+   |                             |      &amp; Revoke Token      |                    |  Membership)
+   |&lt;-- 10. Redirect to Login ---|&lt;-- 11. Success ----------|                    |</code></pre>
+<h2 id="tab-resident-dashboard-configuration-flow">7.6 4-Tab Resident
+Dashboard Configuration Flow</h2>
+<pre class="text"><code>Manager UI (Tab A: Layout | Tab B: Sections | Tab C: Appearance | Tab D: Live Preview)
+                                 |
+                                 | Edit Settings (Drag sections, toggle modules)
+                                 v
+                 [ Frontend Local Configuration State ]
+                                 |
+             +-------------------+-------------------+
+             |                                       |
+             v (Instant Sync)                        v (Explicit Action)
+    [ Tab D: Live Preview ]                 [ Save Draft / Publish ]
+    - Mirror resident layout                - Validate payload schema
+    - Display live visual theme             - Persist to backend database
+    - Immediate visual verification         - Broadcast update to residents</code></pre>
+<hr />
+<h1 id="database-relational-data-design">8. Database &amp; Relational
+Data Design</h1>
+<p>The database schema is structured to guarantee tenant isolation,
+referential integrity, and complete auditability:</p>
+<pre class="text"><code>+---------------------+          +-----------------------------+
+|    organizations    | 1      * |   organization_memberships  |
+|---------------------|----------|-----------------------------|
+| id (PK)             |          | id (PK)                     |
+| name                |          | organization_id (FK)        |
+| slug (UQ)           |          | user_id (FK)                |
+| timezone            |          | role (ENUM: 5 Roles)        |
+| is_active           |          | is_active                   |
++---------------------+          +-----------------------------+
+        |                                       |
+        | 1                                     | *
+        v *                                     v 1
++---------------------+          +-----------------------------+
+|      buildings      |          |            users            |
+|---------------------|          |-----------------------------|
+| id (PK)             |          | id (PK)                     |
+| organization_id(FK) |          | email (UQ)                  |
+| name                |          | hashed_password (Argon2)    |
+| code                |          | full_name                   |
++---------------------+          | token_version               |
+        | 1                      | is_platform_admin           |
+        v *                      +-----------------------------+
++---------------------+
+|        rooms        | 1      * +-----------------------------+
+|---------------------|----------|    maintenance_requests     |
+| id (PK)             |          |-----------------------------|
+| building_id (FK)    |          | id (PK)                     |
+| floor_number        |          | organization_id (FK)        |
+| room_number         |          | room_id (FK)                |
+| qr_code_token       |          | created_by_user_id (FK)     |
++---------------------+          | priority (LOW..URGENT)      |
+                                 | status (OPEN..COMPLETED)    |
+                                 +-----------------------------+
+                                                | 1
+                                                |
+                        +-----------------------+-----------------------+
+                        | *                                             | *
+                        v                                               v
+        +-------------------------------+               +-------------------------------+
+        |      maintenance_issues       |               |          work_notes           |
+        |-------------------------------|               |-------------------------------|
+        | id (PK)                       |               | id (PK)                       |
+        | request_id (FK)               |               | request_id (FK)               |
+        | category (PLUMBING..OTHER)    |               | author_user_id (FK)           |
+        | description                   |               | note_text                     |
+        | is_resolved                   |               | created_at                    |
+        +-------------------------------+               +-------------------------------+</code></pre>
+<h2 id="core-database-tables-data-dictionary">8.1 Core Database Tables
+&amp; Data Dictionary</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Table Name</th>
+<th>Primary Key</th>
+<th>Foreign Keys &amp; Multi-Tenant Constraints</th>
+<th>Description &amp; Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>organizations</code></td>
+<td><code>id</code> (Integer)</td>
+<td>None</td>
+<td>Top-level tenant container; stores name, slug, IANA timezone, and
+lifecycle status.</td>
+</tr>
+<tr>
+<td><code>users</code></td>
+<td><code>id</code> (Integer)</td>
+<td>None</td>
+<td>Global user accounts; stores Argon2 password hash,
+<code>token_version</code> for session revocation, and platform admin
+flag.</td>
+</tr>
+<tr>
+<td><code>organization_memberships</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>organization_id</code> <span class="math inline">→</span>
+<code>organizations.id</code>, <code>user_id</code> <span
+class="math inline">→</span> <code>users.id</code></td>
+<td>Maps users to roles (<code>RESIDENT</code>, <code>STAFF</code>,
+<code>MANAGER</code>, <code>ORGANIZATION_ADMIN</code>). Unique
+constraint on <code>(organization_id, user_id)</code>.</td>
+</tr>
+<tr>
+<td><code>invitations</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>organization_id</code> <span class="math inline">→</span>
+<code>organizations.id</code>, <code>invited_by_user_id</code> <span
+class="math inline">→</span> <code>users.id</code></td>
+<td>Secure onboarding links; stores SHA-256 token hash, target role,
+expiration timestamp, and consumed status.</td>
+</tr>
+<tr>
+<td><code>buildings</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>organization_id</code> <span class="math inline">→</span>
+<code>organizations.id</code></td>
+<td>Physical building structures within an organization.</td>
+</tr>
+<tr>
+<td><code>building_floors</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>building_id</code> <span class="math inline">→</span>
+<code>buildings.id</code></td>
+<td>Floor subdivisions within a building.</td>
+</tr>
+<tr>
+<td><code>rooms</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>building_id</code> <span class="math inline">→</span>
+<code>buildings.id</code>, <code>floor_id</code> <span
+class="math inline">→</span> <code>building_floors.id</code></td>
+<td>Rooms, shared zones, or facility units; links to generated QR
+codes.</td>
+</tr>
+<tr>
+<td><code>maintenance_requests</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>organization_id</code> <span class="math inline">→</span>
+<code>organizations.id</code>, <code>room_id</code> <span
+class="math inline">→</span> <code>rooms.id</code>,
+<code>created_by_user_id</code> <span class="math inline">→</span>
+<code>users.id</code></td>
+<td>Parent work order tracking overall priority, title, and lifecycle
+state.</td>
+</tr>
+<tr>
+<td><code>maintenance_issues</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>request_id</code> <span class="math inline">→</span>
+<code>maintenance_requests.id</code></td>
+<td>Granular defect items within a complaint (e.g. leaking tap + faulty
+switch), each with category and resolution state.</td>
+</tr>
+<tr>
+<td><code>maintenance_assignments</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>request_id</code> <span class="math inline">→</span>
+<code>maintenance_requests.id</code>, <code>staff_user_id</code> <span
+class="math inline">→</span> <code>users.id</code>,
+<code>assigned_by_user_id</code> <span class="math inline">→</span>
+<code>users.id</code></td>
+<td>Staff assignments with active assignment timestamps.</td>
+</tr>
+<tr>
+<td><code>work_notes</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>request_id</code> <span class="math inline">→</span>
+<code>maintenance_requests.id</code>, <code>author_user_id</code> <span
+class="math inline">→</span> <code>users.id</code></td>
+<td>Append-only chronological updates recorded by staff and
+managers.</td>
+</tr>
+<tr>
+<td><code>maintenance_request_status_histories</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>request_id</code> <span class="math inline">→</span>
+<code>maintenance_requests.id</code>, <code>changed_by_user_id</code>
+<span class="math inline">→</span> <code>users.id</code></td>
+<td>Immutable transition log recording old status, new status, and
+timestamp.</td>
+</tr>
+<tr>
+<td><code>room_bookings</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>organization_id</code> <span class="math inline">→</span>
+<code>organizations.id</code>, <code>room_id</code> <span
+class="math inline">→</span> <code>rooms.id</code>, <code>user_id</code>
+<span class="math inline">→</span> <code>users.id</code></td>
+<td>Shared amenity reservations with start/end UTC timestamps and status
+(<code>PENDING</code>, <code>CONFIRMED</code>,
+<code>CANCELLED</code>).</td>
+</tr>
+<tr>
+<td><code>announcements</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>organization_id</code> <span class="math inline">→</span>
+<code>organizations.id</code>, <code>author_user_id</code> <span
+class="math inline">→</span> <code>users.id</code></td>
+<td>Official communications; audience-targeted (<code>ALL</code>,
+<code>RESIDENTS</code>, <code>STAFF</code>); status (<code>DRAFT</code>,
+<code>PUBLISHED</code>, <code>ARCHIVED</code>).</td>
+</tr>
+<tr>
+<td><code>notifications</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>organization_id</code> <span class="math inline">→</span>
+<code>organizations.id</code>, <code>user_id</code> <span
+class="math inline">→</span> <code>users.id</code></td>
+<td>In-app user alerts with deduplicated event keys and read
+timestamps.</td>
+</tr>
+<tr>
+<td><code>file_metadata</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>organization_id</code> <span class="math inline">→</span>
+<code>organizations.id</code>, <code>uploaded_by_user_id</code> <span
+class="math inline">→</span> <code>users.id</code></td>
+<td>Attachment registry storing original file name, MIME type, byte
+size, disk path, and SHA-256 hash.</td>
+</tr>
+<tr>
+<td><code>platform_audit_logs</code></td>
+<td><code>id</code> (Integer)</td>
+<td><code>actor_user_id</code> <span class="math inline">→</span>
+<code>users.id</code></td>
+<td>Immutable security log recording administrative actions across the
+platform.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="module-component-design">9. Module &amp; Component Design</h1>
+<h2 id="frontend-component-architecture">9.1 Frontend Component
+Architecture</h2>
+<p>The frontend is constructed using modular, composable React 19
+components:</p>
+<ol type="1">
+<li><strong><code>WorkspaceShell</code>:</strong><br />
+The primary authenticated frame providing the top navigation bar, user
+identity pill, organization switcher, theme toggle (Dark/Light mode),
+and the collapsible/expandable sidebar.</li>
+<li><strong><code>ErrorBoundary</code>:</strong><br />
+React error boundary class component that catches unhandled JavaScript
+exceptions in child trees, logs diagnostic metadata, and renders a
+clean, recoverable fallback view with a retry button instead of crashing
+the entire screen.</li>
+<li><strong><code>OrganizationAdminCenter</code>:</strong><br />
+The executive dashboard for Organization Administrators. Structured into
+10 sub-views:
+<ul>
+<li><em>Overview:</em> Executive KPI cards (Total Members, Active
+Managers, Active Staff, Total Rooms, Open Issues, Unassigned Work).</li>
+<li><em>People &amp; Access:</em> Member directory and role
+assignments.</li>
+<li><em>Organization Admins:</em> Dedicated administrative management
+view; invite new admins; assign existing members; remove admin with
+safeguard modal.</li>
+<li><em>Manager Oversight:</em> Triage efficiency metrics and manager
+workload queues.</li>
+<li><em>Staff Monitoring:</em> Staff ticket resolution throughput and
+workload distribution.</li>
+<li><em>Buildings &amp; Spaces:</em> Spatial hierarchy management.</li>
+<li><em>Maintenance &amp; Complaints:</em> High-level issue
+inspection.</li>
+<li><em>Repair History &amp; Timestamps:</em> Historical audit
+logs.</li>
+<li><em>Bookings &amp; Resources:</em> Space reservation
+monitoring.</li>
+<li><em>Announcements:</em> Organization communications review.</li>
+</ul></li>
+<li><strong><code>DashboardSettingsPage</code> (Resident Experience
+Studio):</strong><br />
+Manager interface featuring 4 dedicated configuration tabs:
+<ul>
+<li><em>Tab A (Layout &amp; Ordering):</em> Top-level resident section
+sequencing.</li>
+<li><em>Tab B (Resident Sections):</em> Detailed toggle controls for 7
+resident modules.</li>
+<li><em>Tab C (Appearance &amp; Presets):</em> Preset color themes and
+visual preferences.</li>
+<li><em>Tab D (Live Resident Preview):</em> An embedded, live-rendered
+simulator showing the resident view in real time.</li>
+</ul></li>
+<li><strong><code>PersonalDashboardManager</code>:</strong><br />
+Application-wide drag-and-drop navigation customizer available to all
+roles in their Preferences area. Supports two-level section reordering
+(Categories and Items) without confusing Up/Down buttons, persisting
+configuration directly to <code>localStorage</code>.</li>
+<li><strong><code>RoomOnCallPage</code>:</strong><br />
+Dedicated room maintenance terminal opened via QR code scan or room
+directory. Displays building hierarchy breadcrumbs, room-level complaint
+status, and provides one-click issue resolution controls for staff.</li>
+<li><strong><code>AnalyticsCenter</code>:</strong><br />
+Operational metrics viewer providing MTTR charts, SLA compliance gauges,
+workload balance indicators, and formula-injection-safe CSV
+exports.</li>
+</ol>
+<h2 id="backend-service-design">9.2 Backend Service Design</h2>
+<p>The backend services encapsulate core domain business logic:</p>
+<ul>
+<li><strong><code>org_admin_center.py</code>:</strong> Computes
+executive operational statistics, MTTR, SLA adherence, staff workload
+distributions, and manager triage rates using deterministic SQL
+queries.</li>
+<li><strong><code>platform_admin.py</code>:</strong> Handles
+multi-tenant organization creation, administrative invitations,
+suspension toggles, and system audit log filtering.</li>
+<li><strong><code>maintenance.py</code>:</strong> Enforces maintenance
+ticket state-machine transitions, work note recording, staff assignment
+validations, and historical audit logging.</li>
+<li><strong><code>invitations.py</code>:</strong> Generates
+cryptographically secure invitation tokens, hashes tokens with SHA-256
+for persistent storage, validates expiration windows, and handles
+transactional member acceptance.</li>
+<li><strong><code>buildings.py</code>:</strong> Manages building
+structures, wing/floor/room definitions, and Room On-Call complaint
+aggregations.</li>
+</ul>
+<hr />
+<h1 id="technology-implementation">10. Technology Implementation</h1>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Layer / Concern</th>
+<th>Technology / Library</th>
+<th>Version</th>
+<th>Technical Justification &amp; Role in System</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Backend Framework</strong></td>
+<td>Python / FastAPI</td>
+<td>3.13 / 0.115+</td>
+<td>High-performance asynchronous REST API; automatic OpenAPI/Swagger
+documentation; typed request/response validation via Pydantic v2.</td>
+</tr>
+<tr>
+<td><strong>ORM &amp; Migrations</strong></td>
+<td>SQLAlchemy / Alembic</td>
+<td>2.0+ / 1.14+</td>
+<td>Modern 2.0-style declarative models; strictly version-controlled
+database schema migrations.</td>
+</tr>
+<tr>
+<td><strong>Database</strong></td>
+<td>SQLite (Default) / PostgreSQL</td>
+<td>3.45+ / 16+</td>
+<td>Zero-configuration local development using SQLite with WAL mode and
+<code>BEGIN IMMEDIATE</code>; enterprise-ready migration target to
+PostgreSQL.</td>
+</tr>
+<tr>
+<td><strong>Frontend Framework</strong></td>
+<td>React / Strict TypeScript</td>
+<td>19.0+ / 5.7+</td>
+<td>Next-generation React 19 rendering features; strict typing across
+API client contracts; high UI responsiveness.</td>
+</tr>
+<tr>
+<td><strong>Build Tooling</strong></td>
+<td>Vite</td>
+<td>6.0+</td>
+<td>Fast hot module replacement (HMR) and optimized tree-shaken
+production bundles.</td>
+</tr>
+<tr>
+<td><strong>Password Hashing</strong></td>
+<td>Argon2id (<code>argon2-cffi</code>)</td>
+<td>Latest</td>
+<td>Memory-hard password hashing algorithm resistant to GPU brute-force
+attacks.</td>
+</tr>
+<tr>
+<td><strong>Authentication</strong></td>
+<td>PyJWT</td>
+<td>Latest</td>
+<td>Compact, URL-safe JSON Web Tokens (HS256) paired with server-side
+<code>token_version</code> invalidation.</td>
+</tr>
+<tr>
+<td><strong>Testing Frameworks</strong></td>
+<td>Pytest / Vitest</td>
+<td>8.x / 3.x</td>
+<td>Comprehensive automated backend test suite (288 tests) and frontend
+component/mock test suite (87 tests).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="key-technical-algorithms-implementations">10.1 Key Technical
+Algorithms &amp; Implementations</h2>
+<h3 id="half-open-interval-booking-conflict-detection-start-end">1.
+Half-Open Interval Booking Conflict Detection
+(<code>[start, end)</code>)</h3>
+<p>To prevent double-bookings while permitting back-to-back reservations
+(e.g. 10:00–11:00 and 11:00–12:00), the system evaluates: <span
+class="math display">Overlap ⇔ (new_start &lt; existing_end) ∧ (new_end &gt; existing_start)</span>
+In SQLite, this check is wrapped in a <code>BEGIN IMMEDIATE</code>
+transaction to guarantee write serialization and eliminate race
+conditions.</p>
+<h3 id="active-administrator-safeguard-enforcement">2. Active
+Administrator Safeguard Enforcement</h3>
+<p>To prevent organizations from becoming orphaned without
+administrative governance, removal of an Organization Administrator
+executes the following check:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>active_admin_count <span class="op">=</span> database.query(OrganizationMembership).<span class="bu">filter</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    OrganizationMembership.organization_id <span class="op">==</span> org_id,</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    OrganizationMembership.role <span class="op">==</span> MembershipRole.ORGANIZATION_ADMIN,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    OrganizationMembership.is_active <span class="op">==</span> <span class="va">True</span>,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>).count()</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> active_admin_count <span class="op">&lt;=</span> <span class="dv">1</span>:</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> ConflictError(<span class="st">&quot;Harbour requires at least one active Organization Admin per organization.&quot;</span>)</span></code></pre></div>
+<h3 id="formula-injection-safe-csv-export-sanitization">3.
+Formula-Injection-Safe CSV Export Sanitization</h3>
+<p>When exporting operational analytics to CSV, strings beginning with
+formula trigger characters (<code>=</code>, <code>+</code>,
+<code>-</code>, <code>@</code>, <code>\t</code>, <code>\r</code>) are
+safely escaped with a prepended single quote (<code>'</code>),
+neutralizing spreadsheet formula injection attacks (RFC 4180
+compliance).</p>
+<hr />
+<h1 id="working-mvp-prototype-proof-of-concept">11. Working MVP,
+Prototype &amp; Proof of Concept</h1>
+<p>Harbour is fully functional and runnable in a local development
+environment or containerized via Docker Compose.</p>
+<pre><code>+---------------------------------------------------------------------------------------+
+|                                    RUNNING THE HARBOUR MVP                            |
++---------------------------------------------------------------------------------------+
+|  1. Start Backend API:                                                                |
+|     cd backend                                                                        |
+|     .venv\Scripts\activate                                                            |
+|     uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload                        |
+|                                                                                       |
+|  2. Start Frontend SPA:                                                               |
+|     cd frontend                                                                       |
+|     npm run dev                                                                       |
+|     Application URL: http://localhost:5173                                            |
+|                                                                                       |
+|  3. Run Full Test Suite:                                                              |
+|     Backend:  pytest tests -v (288 tests passing)                                     |
+|     Frontend: npm test -- --run (87 tests passing)                                    |
++---------------------------------------------------------------------------------------+</code></pre>
+<h3 id="verified-end-to-end-persona-walkthroughs">Verified End-to-End
+Persona Walkthroughs</h3>
+<ol type="1">
+<li><strong>Organization Admin Governance:</strong> Log in as an
+Organization Administrator <span class="math inline">→</span> Open
+<code>/org-admin/control-centre</code> <span
+class="math inline">→</span> View real-time MTTR, triage ratios, and
+manager oversight <span class="math inline">→</span> Navigate to
+Organization Admins tab <span class="math inline">→</span> Invite a new
+admin via email <span class="math inline">→</span> Copy generated
+invitation link <span class="math inline">→</span> Test safeguard by
+attempting to remove the sole active admin (verified blocked with clear
+warning modal).</li>
+<li><strong>Manager Experience Customization:</strong> Log in as Manager
+<span class="math inline">→</span> Navigate to
+<code>/app/dashboard-settings</code> <span class="math inline">→</span>
+Open the 4-tab studio <span class="math inline">→</span> Reorder
+sections in Tab A <span class="math inline">→</span> Toggle resident
+modules in Tab B <span class="math inline">→</span> Apply a visual theme
+preset in Tab C <span class="math inline">→</span> Verify real-time
+mirror rendering in Tab D (Live Preview) <span
+class="math inline">→</span> Save draft.</li>
+<li><strong>Cross-Role Drag-and-Drop Personalization:</strong> Open
+Preferences / My Account <span class="math inline">→</span> Reorder
+navigation categories via drag handles <span
+class="math inline">→</span> Reorder items within categories <span
+class="math inline">→</span> Verify instantaneous left sidebar
+navigation update and persistence across browser reloads.</li>
+<li><strong>Maintenance &amp; Room On-Call:</strong> Log in as Resident
+<span class="math inline">→</span> Report complaint on Room 101 with
+multiple issues (Plumbing + Electrical) <span
+class="math inline">→</span> Log in as Manager <span
+class="math inline">→</span> Triage complaint and assign to active Staff
+<span class="math inline">→</span> Log in as Staff <span
+class="math inline">→</span> Open Room On-Call terminal <span
+class="math inline">→</span> Review floor breadcrumbs and historical
+room complaints <span class="math inline">→</span> Add work notes <span
+class="math inline">→</span> Resolve issues and complete request.</li>
+</ol>
+<hr />
+<h1 id="test-cases-and-initial-validation">12. Test Cases and Initial
+Validation</h1>
+<p>The Harbour repository is verified by <strong>375 automated unit and
+integration tests</strong>: - <strong>Backend Tests:</strong> 288 tests
+in Pytest across 18 test suites (100% pass rate). - <strong>Frontend
+Tests:</strong> 87 tests in Vitest across 14 test suites covering
+components, error boundaries, navigation, and mock API interactions.</p>
+<h2 id="backend-automated-test-suite-breakdown-288-tests">12.1 Backend
+Automated Test Suite Breakdown (288 Tests)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Test Module File</th>
+<th>Test Count</th>
+<th>Key Functionalities &amp; Assertions Validated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>test_auth.py</code></td>
+<td>38</td>
+<td>Registration, Argon2 hashing, JWT claims, <code>token_version</code>
+invalidation, sliding-window rate limiting.</td>
+</tr>
+<tr>
+<td><code>test_organization_admin_system.py</code></td>
+<td>24</td>
+<td>Dedicated Org Admin workflows, invitation generation, token hashing,
+last-admin removal prevention.</td>
+</tr>
+<tr>
+<td><code>test_maintenance.py</code></td>
+<td>36</td>
+<td>State machine transitions, priority queues, manager assignment,
+staff work notes, audit history.</td>
+</tr>
+<tr>
+<td><code>test_room_complaints.py</code></td>
+<td>18</td>
+<td>Multi-issue complaint submission, per-issue resolution, Room On-Call
+aggregation, floor breadcrumbs.</td>
+</tr>
+<tr>
+<td><code>test_bookings_information.py</code></td>
+<td>26</td>
+<td>Timezone conversion, half-open interval overlap checks, capacity
+rules, booking decision reasons.</td>
+</tr>
+<tr>
+<td><code>test_phase16.py</code> (Analytics)</td>
+<td>22</td>
+<td>MTTR math, completion rate formulas, period-over-period windows,
+formula-injection CSV sanitization.</td>
+</tr>
+<tr>
+<td><code>test_phase17.py</code> (Security)</td>
+<td>20</td>
+<td>Health/readiness checks, password recovery tokens, rate-limiter
+proxies, backup/restore script verification.</td>
+</tr>
+<tr>
+<td><code>test_announcements_notifications.py</code></td>
+<td>16</td>
+<td>Targeted audience distribution (All/Residents/Staff), in-app
+notification creation and deduplication.</td>
+</tr>
+<tr>
+<td><code>test_phase11.py</code> (Files &amp; QR)</td>
+<td>18</td>
+<td>MIME magic-byte verification, file size caps, SHA-256 deduplication,
+QR code generation and protected retrieval.</td>
+</tr>
+<tr>
+<td><code>test_phase14.py</code> (Conversations)</td>
+<td>16</td>
+<td>Resident-to-manager conversation threads, reply notifications,
+dashboard settings persistence.</td>
+</tr>
+<tr>
+<td><code>test_phase15.py</code> (Multi-Org Scoping)</td>
+<td>14</td>
+<td>Cross-organization isolation, multi-tenant dashboard independence,
+space visibility boundaries.</td>
+</tr>
+<tr>
+<td><code>test_buildings.py</code></td>
+<td>12</td>
+<td>Building hierarchy CRUD, wing/floor/room associations, room code
+uniqueness per organization.</td>
+</tr>
+<tr>
+<td><code>test_invitations.py</code></td>
+<td>10</td>
+<td>Member invitation tokens, role assignment, expiration enforcement,
+single-use token invalidation.</td>
+</tr>
+<tr>
+<td><code>test_organizations.py</code></td>
+<td>8</td>
+<td>Organization creation, slug collision handling, timezone settings,
+active status toggling.</td>
+</tr>
+<tr>
+<td><code>test_health.py</code></td>
+<td>4</td>
+<td>API liveness (<code>/health</code>) and readiness
+(<code>/ready</code>) probes validating database connectivity and
+storage health.</td>
+</tr>
+<tr>
+<td><code>test_models.py</code></td>
+<td>6</td>
+<td>SQLAlchemy model constraints, composite keys, and cascade deletion
+rules.</td>
+</tr>
+<tr>
+<td><code>test_migrations.py</code></td>
+<td>2</td>
+<td>Alembic migration chain verification from initial schema through
+Phase 18.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="frontend-automated-test-suite-breakdown-87-tests">12.2 Frontend
+Automated Test Suite Breakdown (87 Tests)</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Frontend Test Suite File</th>
+<th>Test Count</th>
+<th>Key Scenarios Validated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ApplicationWidePersonalization.test.tsx</code></td>
+<td>6</td>
+<td>Dark/Light mode toggle, sidebar collapse/expand, staff &amp;
+resident section-wise drag-and-drop navigation.</td>
+</tr>
+<tr>
+<td><code>ManagerPersonalDnd.test.tsx</code></td>
+<td>6</td>
+<td>Manager personal drag-and-drop navigation, 5 categories, 2-level
+reordering without Up/Down buttons.</td>
+</tr>
+<tr>
+<td><code>PlatformConsole.test.tsx</code></td>
+<td>6</td>
+<td>Platform metrics display, organization suspension confirmation
+modal, server-side audit log filtering.</td>
+</tr>
+<tr>
+<td><code>PhaseThirteenInvitations.test.tsx</code></td>
+<td>10</td>
+<td>Member onboarding via invitation link, member directory rendering,
+manager role controls.</td>
+</tr>
+<tr>
+<td><code>DashboardPage.test.tsx</code></td>
+<td>9</td>
+<td>Resident dashboard loading, staff dashboard loading, manager triage
+queue retries, organization switching.</td>
+</tr>
+<tr>
+<td><code>RoomOnCallPage.test.tsx</code></td>
+<td>3</td>
+<td>Room On-Call hierarchy breadcrumbs, complaint history tab switching,
+staff issue resolution with notes.</td>
+</tr>
+<tr>
+<td><code>PasswordRecovery.test.tsx</code></td>
+<td>6</td>
+<td>Forgot password email validation, generic confirmation display,
+reset password token validation and redirect.</td>
+</tr>
+<tr>
+<td><code>AnalyticsCenter.test.tsx</code></td>
+<td>3</td>
+<td>Manager KPI metrics loading, date range filtering, actionable error
+states upon network failure.</td>
+</tr>
+<tr>
+<td><code>AnnouncementWorkspace.test.tsx</code></td>
+<td>3</td>
+<td>Announcement draft creation, target audience selection, markdown
+live preview.</td>
+</tr>
+<tr>
+<td><code>NotificationCenter.test.tsx</code></td>
+<td>3</td>
+<td>Unread notification badges, mark-all-as-read action, safe route
+redirection.</td>
+</tr>
+<tr>
+<td><code>PhaseFourteen.test.tsx</code></td>
+<td>4</td>
+<td>Resident conversation creation, manager thread replies, personal
+dashboard layout saving.</td>
+</tr>
+<tr>
+<td><code>PhaseNineWorkflows.test.tsx</code></td>
+<td>7</td>
+<td>Shared space availability checks, non-bookable space display,
+profile updates, member promotion.</td>
+</tr>
+<tr>
+<td><code>App.test.tsx</code></td>
+<td>7</td>
+<td>Public landing page rendering, protected route guarding, login
+credential submission, registration validation.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="user-stakeholder-feedback">13. User &amp; Stakeholder
+Feedback</h1>
+<p>During iterative prototyping and supervisor walkthroughs, usability
+evaluations were conducted across simulated persona scenarios:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Persona</th>
+<th>Observed Workflow &amp; Feedback</th>
+<th>Usability Friction Identified</th>
+<th>Engineering Refinement Implemented</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Organization Administrator</strong></td>
+<td>Evaluated executive oversight and admin invitation flows.</td>
+<td>Needed a dedicated operational overview rather than navigating
+individual operational lists. Found admin removal dangerous without
+guardrails.</td>
+<td>Built the dedicated <strong>Organization Control Centre</strong>
+with real-time MTTR, triage ratios, and the <strong>Active Admin
+Safeguard Rule</strong> preventing accidental orphan organizations.</td>
+</tr>
+<tr>
+<td><strong>Organization Manager</strong></td>
+<td>Tested resident experience configuration and personal
+navigation.</td>
+<td>Reordering dashboard items using Up/Down buttons was tedious and
+lacked instant visual feedback.</td>
+<td>Implemented the <strong>4-Tab Resident Experience Studio</strong>
+with real-time <strong>Live Resident Preview (Tab D)</strong> and
+replaced button-based reordering with native <strong>Drag-and-Drop
+handles</strong>.</td>
+</tr>
+<tr>
+<td><strong>Maintenance Staff</strong></td>
+<td>Tested field ticket resolution on mobile viewport (375 px).</td>
+<td>Needed fast access to room history when arriving at a physical
+location without searching across tickets.</td>
+<td>Implemented the <strong>Room On-Call</strong> view linked directly
+to room QR codes, allowing one-click history review and rapid
+multi-issue completion.</td>
+</tr>
+<tr>
+<td><strong>Resident / Member</strong></td>
+<td>Tested complaint reporting and communal space booking.</td>
+<td>Complaints frequently involved multiple distinct issues
+(e.g. electrical switch + leaky faucet) which previously required
+multiple submissions.</td>
+<td>Developed the <strong>Multi-Issue Complaint Workflow (WP2)</strong>
+allowing multiple categorized defects under a single complaint
+ticket.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="updated-risk-analysis-mitigation-matrix">14. Updated Risk
+Analysis &amp; Mitigation Matrix</h1>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Identified Risk</th>
+<th>Severity</th>
+<th>Probability</th>
+<th>Potential Impact</th>
+<th>Implemented Engineering Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cross-Tenant Data Leakage</strong></td>
+<td>High</td>
+<td>Low</td>
+<td>Unauthorized access to another organization’s maintenance records,
+member directories, or files.</td>
+<td>Composite database foreign keys <code>(organization_id, id)</code>;
+mandatory tenant validation in FastAPI dependency injection; cross-org
+requests return HTTP 404.</td>
+</tr>
+<tr>
+<td><strong>Orphan Organization Risk</strong></td>
+<td>High</td>
+<td>Low</td>
+<td>Removing or deactivating the last active Organization Administrator
+leaves an organization unmanageable.</td>
+<td>Backend service validation and frontend modal safeguard strictly
+prevent removing or deactivating the sole active administrator.</td>
+</tr>
+<tr>
+<td><strong>Frontend Runtime Crash (White Screen)</strong></td>
+<td>Medium</td>
+<td>Low</td>
+<td>Uncaught JavaScript exception in third-party libraries or data
+mappers renders the entire SPA unusable.</td>
+<td>Integrated <strong>React 19 ErrorBoundaries</strong> wrapping
+top-level routes, navigation shells, and data-heavy views with
+recoverable retry states.</td>
+</tr>
+<tr>
+<td><strong>Database Lock Contention (SQLite Concurrency)</strong></td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Concurrent write operations during peak booking periods could cause
+database lock timeouts.</td>
+<td>SQLite configured with Write-Ahead Logging (WAL); booking
+transactions use <code>BEGIN IMMEDIATE</code>; clean migration path to
+PostgreSQL prepared for production.</td>
+</tr>
+<tr>
+<td><strong>Malicious File Uploads</strong></td>
+<td>Medium</td>
+<td>Low</td>
+<td>Adversary uploads executable scripts disguised as maintenance photo
+evidence.</td>
+<td>Server-side MIME magic-byte verification; files stored outside the
+static web root; random UUID filenames; download endpoints force
+<code>Content-Disposition: attachment</code>.</td>
+</tr>
+<tr>
+<td><strong>Formula Injection in CSV Exports</strong></td>
+<td>Low</td>
+<td>Low</td>
+<td>Malicious resident names or complaint titles containing spreadsheet
+formulas execute in manager’s Excel.</td>
+<td>RFC 4180 sanitization regex prefixes sensitive leading characters
+(<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>) with a
+single quote (<code>'</code>).</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h1 id="performance-concurrency-accuracy-results">15. Performance,
+Concurrency &amp; Accuracy Results</h1>
+<h2 id="api-endpoint-latency-benchmarks">15.1 API Endpoint Latency
+Benchmarks</h2>
+<p>Benchmarked locally on Python 3.13 / FastAPI under simulated
+workload: - Health &amp; Readiness Probes (<code>/health</code>,
+<code>/ready</code>): <strong>&lt; 4 ms</strong> - User Authentication
+&amp; JWT Issuance (<code>/api/v1/auth/login</code>): <strong>~ 85
+ms</strong> (governed by Argon2id computational work factor) -
+Maintenance Queue Retrieval (Paginated, 50 records): <strong>~ 14
+ms</strong> - Organization Control Centre Executive Analytics: <strong>~
+22 ms</strong> - Half-Open Interval Booking Conflict Query: <strong>~ 8
+ms</strong></p>
+<h2 id="concurrency-booking-accuracy">15.2 Concurrency &amp; Booking
+Accuracy</h2>
+<p>To validate booking conflict prevention under concurrent load: -
+<strong>Test:</strong> 50 simulated concurrent booking requests
+targeting overlapping time slots (<code>14:00 - 15:00</code> and
+<code>14:30 - 15:30</code>) on the same room. - <strong>Result:</strong>
+Exactly 1 reservation obtained <code>CONFIRMED</code> status; 49
+requests were rejected with <code>409 Conflict</code>. Zero
+double-bookings occurred.</p>
+<h2 id="deterministic-analytics-accuracy">15.3 Deterministic Analytics
+Accuracy</h2>
+<ul>
+<li><strong>MTTR Formula:</strong> Verified against test databases with
+known resolution timestamps: <span class="math display">$$\text{MTTR} =
+\frac{1}{N} \sum_{i=1}^{N} (\text{completed\_at}_i -
+\text{created\_at}_i)$$</span></li>
+<li><strong>Zero-Baseline Integrity:</strong> For newly created
+organizations with zero completed tickets, analytics gracefully report
+<code>0.0 hours</code> and empty state indicators rather than throwing
+division-by-zero exceptions or rendering fabricated metrics.</li>
+</ul>
+<hr />
+<h1 id="screenshots-demonstration-evidence">16. Screenshots &amp;
+Demonstration Evidence</h1>
+<p><em>(Demo screenshots captured from the live Harbour platform and
+archived in <code>deliverables/report_assets/</code>)</em></p>
+<h3
+id="figure-a-organization-control-centre-org-admincontrol-centre">Figure
+A: Organization Control Centre
+(<code>/org-admin/control-centre</code>)</h3>
+<p><img src="deliverables/report_assets/org_control_centre.png"
+alt="Organization Control Centre Overview" /><br />
+<em>The Executive Control Centre provides real-time operational
+oversight over members, managers, staff, rooms, and complaints,
+displaying MTTR metrics and active triage ratios.</em></p>
+<h3
+id="figure-b-organization-administrator-management-safeguard-rule">Figure
+B: Organization Administrator Management &amp; Safeguard Rule</h3>
+<p><img src="deliverables/report_assets/org_admins_console.png"
+alt="Organization Administrators List &amp; Add Admin" /><br />
+<img src="deliverables/report_assets/remove_admin_safeguard_modal.jpg"
+alt="Remove Organization Administrator Safeguard Modal" /><br />
+<em>Top: Dedicated administrator roster with one-click invitation and
+assignment controls. Bottom: The active administrator safeguard modal
+preventing removal of the last remaining admin for an
+organization.</em></p>
+<h3 id="figure-c-4-tab-resident-dashboard-management-centre">Figure C:
+4-Tab Resident Dashboard Management Centre</h3>
+<p><img
+src="deliverables/report_assets/resident_dashboard_management_centre.png"
+alt="Resident Dashboard Management Centre" /><br />
+<img src="deliverables/report_assets/resident_experience_tabs.png"
+alt="Resident Experience Tabs A-D" /><br />
+<em>The 4-tab studio allows managers to configure section ordering (Tab
+A), toggle 7 resident modules (Tab B), select appearance presets (Tab
+C), and preview live resident rendering (Tab D).</em></p>
+<h3 id="figure-d-resident-communications-conversation-threads">Figure D:
+Resident Communications &amp; Conversation Threads</h3>
+<p><img src="deliverables/report_assets/resident_conversations_item.png"
+alt="Resident Conversations Item" /><br />
+<em>Integrated resident-to-manager messaging thread showing status
+tracking and timestamps.</em></p>
+<hr />
+<h1 id="statement-of-work-completed-and-work-remaining">17. Statement of
+Work Completed and Work Remaining</h1>
+<h2 id="statement-of-work-completed">17.1 Statement of Work
+Completed</h2>
+<p>Across 18 development phases and specialized work packages, the
+following milestones are fully implemented and verified:</p>
+<ol type="1">
+<li><strong>Core Maintenance Engine (Phases 1–8):</strong> Multi-tenant
+organization boundaries, user authentication, ticket submission, manager
+triage queue, staff assignment, and status transitions.</li>
+<li><strong>Shared Spaces &amp; Information Hub (Phases 9 &amp;
+14):</strong> Timezone-aware booking engine with half-open interval
+conflict checks, building information hub, and emergency contacts.</li>
+<li><strong>Announcements &amp; Notifications (Phase 10):</strong>
+Audience-targeted broadcasts, in-app notification center with read
+status tracking.</li>
+<li><strong>File Attachments &amp; QR Resolution (Phase 11):</strong>
+Private storage uploads with MIME verification, SHA-256 deduplication,
+room/asset QR generation, and deep-linking.</li>
+<li><strong>Member Onboarding &amp; Invitations (Phases 13 &amp;
+15):</strong> Secure token-based email invitation workflows, role
+administration, and multi-tenant scoping.</li>
+<li><strong>Analytics &amp; CSV Export (Phase 16):</strong>
+Deterministic operational KPIs, MTTR calculations, category
+distributions, and formula-injection-safe CSV exports.</li>
+<li><strong>Security Hardening (Phase 17):</strong> Argon2id hashing,
+<code>token_version</code> session revocation, sliding-window rate
+limiting, <code>/health</code> and <code>/ready</code> probes,
+backup/restore CLI tools.</li>
+<li><strong>Building Spatial Hierarchy (WP1):</strong> Multi-level
+spatial models (Buildings <span class="math inline">→</span> Wings <span
+class="math inline">→</span> Floors <span class="math inline">→</span>
+Rooms <span class="math inline">→</span> Assets).</li>
+<li><strong>Multi-Issue Complaints &amp; Room On-Call (WP2):</strong>
+Categorized defect tracking under unified complaints, room-level
+maintenance history, and rapid staff resolution.</li>
+<li><strong>Organization Administrator Governance (Phase 18):</strong>
+Full <code>ORGANIZATION_ADMIN</code> role implementation, Executive
+Control Centre, MTTR analytics, and active admin safeguard rules.</li>
+<li><strong>Resident Experience 4-Tab Studio:</strong> Manager dashboard
+management suite featuring Layout Ordering, 7 Resident Sections,
+Appearance Presets, and Live Resident Preview.</li>
+<li><strong>Cross-Role Section-Wise Drag-and-Drop:</strong> Two-level
+navigation customization across Manager, Org Admin, Staff, and Resident
+profiles with sidebar sync and <code>localStorage</code> caching.</li>
+<li><strong>Frontend Fault Tolerance:</strong> React 19
+<code>ErrorBoundary</code> integration eliminating white screens and
+providing safe error recovery.</li>
+<li><strong>Test Suite Verification:</strong> 375 automated unit and
+integration tests (288 backend + 87 frontend) fully passing.</li>
+</ol>
+<h2 id="statement-of-work-remaining-for-final-degree-evaluation">17.2
+Statement of Work Remaining for Final Degree Evaluation</h2>
+<p>Prior to final degree evaluation and production staging, the
+remaining engineering objectives include:</p>
+<ol type="1">
+<li><strong>Production Database Engine Migration:</strong> Verify and
+benchmark database concurrency under PostgreSQL 16 (verifying Alembic
+migration compatibility and connection pooling).</li>
+<li><strong>External Delivery Adapters:</strong> Implement external
+communication channels (Web Push API, Twilio SMS, and SendGrid/Postmark
+email delivery) to complement the existing in-app notification
+system.</li>
+<li><strong>Cloud Object Storage Adapter:</strong> Develop an
+S3-compatible cloud storage adapter (AWS S3 or MinIO) with automated
+virus scanning for production file uploads.</li>
+<li><strong>Formal Field Cohort Pilot:</strong> Deploy the platform in a
+real-world student housing or co-living pilot cohort to collect
+quantitative satisfaction metrics, real-world MTTR reductions, and field
+usability feedback.</li>
+</ol>
+<hr />
+<h1 id="conclusion">18. Conclusion</h1>
+<p>Harbour represents a robust, highly extensible, and
+security-conscious full-stack platform addressing pervasive coordination
+challenges in building and communal space management. Through 18
+iterative development phases, the platform has matured from a basic
+maintenance tracker into an enterprise multi-tenant operating system
+featuring executive governance, spatial hierarchies, multi-issue
+complaint lifecycles, communal amenity scheduling, live dashboard
+customization, and comprehensive automated test coverage.</p>
+<p>With a hardened architecture combining FastAPI, SQLAlchemy 2.x, React
+19, and strict multi-tenant boundary constraints, Harbour establishes a
+dependable foundation for successful capstone evaluation, live
+supervisor walkthroughs, and future commercial deployment.</p>
+<hr />
+<h1
+id="appendix-a-suggested-supervisor-demonstration-checklist">Appendix A:
+Suggested Supervisor Demonstration Checklist</h1>
+<p>During the live capstone evaluation, the following sequence provides
+a comprehensive, 10-minute demonstration of the working system:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>Step 1: Sign in as
+Resident</strong></label>
+<ul>
+<li>Navigate to <code>/app/requests/new</code>.</li>
+<li>Submit a multi-issue complaint on Room 101 (Issue 1: Plumbing -
+Leaky faucet; Issue 2: Electrical - Light switch faulty).</li>
+<li>Attach a photo evidence file and confirm secure upload.</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>Step 2: Sign in as
+Organization Manager</strong></label>
+<ul>
+<li>Open <code>/app/maintenance</code> and observe the incoming
+unassigned complaint.</li>
+<li>Triage the request, set priority to <code>HIGH</code>, and assign it
+to an active maintenance staff member.</li>
+<li>Open <code>/app/dashboard-settings</code> (Resident Dashboard
+Management Centre) and demonstrate the 4 tabs:
+<ul>
+<li>Tab A: Reorder sections.</li>
+<li>Tab B: Toggle resident module visibility.</li>
+<li>Tab C: Change appearance presets.</li>
+<li>Tab D: Show real-time synchronized Live Resident Preview.</li>
+</ul></li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>Step 3: Sign in as
+Maintenance Staff</strong></label>
+<ul>
+<li>View the newly assigned task in the active work queue.</li>
+<li>Open the <strong>Room On-Call</strong> view for Room 101.</li>
+<li>Review building/floor hierarchy breadcrumbs and historical room
+complaints.</li>
+<li>Transition status to <code>IN_PROGRESS</code> and append an
+immutable work note.</li>
+<li>Resolve both issues individually and mark the ticket
+<code>COMPLETED</code>.</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>Step 4: Sign in as
+Organization Administrator</strong></label>
+<ul>
+<li>Open the <strong>Organization Control Centre</strong>
+(<code>/org-admin/control-centre</code>).</li>
+<li>Demonstrate real-time MTTR calculation, triage efficiency rates, and
+staff workload distribution.</li>
+<li>Open the Organization Admins tab <span class="math inline">→</span>
+Demonstrate the <strong>Active Admin Safeguard Modal</strong> preventing
+removal of the sole active administrator.</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>Step 5: Shared Space Booking
+Conflict Check</strong></label>
+<ul>
+<li>Request a booking for the “Conference Room” from
+<code>10:00 AM</code> to <code>11:30 AM</code>.</li>
+<li>Attempt to book the exact same room from <code>11:00 AM</code> to
+<code>12:00 PM</code> as another user <span class="math inline">→</span>
+Verify instant <code>409 Conflict</code> prevention.</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>Step 6: Cross-Role
+Drag-and-Drop Personalization</strong></label>
+<ul>
+<li>Open Preferences / My Account.</li>
+<li>Reorder navigation sections via drag handles without Up/Down
+buttons.</li>
+<li>Demonstrate instant left sidebar synchronization and persistence
+after page reload.</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>Step 7: Platform
+Administrator Console &amp; Security Boundary</strong></label>
+<ul>
+<li>Sign in as Platform Administrator <span class="math inline">→</span>
+Open <code>/platform/console</code>.</li>
+<li>Inspect cross-tenant organization lifecycles and platform audit
+logs.</li>
+<li>Attempt to access private tenant maintenance data <span
+class="math inline">→</span> Confirm HTTP 403 Forbidden boundary
+enforcement.</li>
+</ul></li>
+<li><label><input type="checkbox" /><strong>Step 8: Automated
+Verification Drill</strong></label>
+<ul>
+<li>Execute backend test suite: <code>pytest tests -q</code> <span
+class="math inline">→</span> Confirm <strong>288 tests
+passing</strong>.</li>
+<li>Execute frontend test suite: <code>npm test -- --run</code> <span
+class="math inline">→</span> Confirm <strong>87 tests
+passing</strong>.</li>
+</ul></li>
+</ul>
+
+</div>
+</body>
+</html>

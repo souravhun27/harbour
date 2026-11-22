@@ -1,0 +1,54 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.production.example
+backend/.env
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.Python
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node and frontend build
+node_modules/
+frontend/dist/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local databases and generated uploads
+*.db
+*.sqlite
+*.sqlite3
+storage/*
+!storage/uploads/
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local scratch and old copies
+_to_delete/
+.tmp_*/
+.pytest_cache/
+__cmds to run.txt
+*.db.*
+check_admin.py
+make_report.py
+make_updated_report.py

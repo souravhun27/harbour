@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  harbour:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: harbour_app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - APP_TITLE=Harbour API
+      - APP_VERSION=0.1.0
+      - FRONTEND_ORIGINS=${FRONTEND_ORIGINS:-https://harbour.yourdomain.com}
+      - DATABASE_URL=${DATABASE_URL:-sqlite:////app/storage/harbour.db}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      - PASSWORD_RESET_EXPIRE_MINUTES=${PASSWORD_RESET_EXPIRE_MINUTES:-30}
+      - PUBLIC_APP_BASE_URL=${PUBLIC_APP_BASE_URL:-https://harbour.yourdomain.com}
+      - STORAGE_DIR=/app/storage
+      - TRUSTED_PROXIES=${TRUSTED_PROXIES:-127.0.0.1,10.0.0.0/8,172.16.0.0/12}
+      - RATE_LIMIT_ENABLED=true
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USERNAME=${SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_FROM_EMAIL=${SMTP_FROM_EMAIL:-}
+      - SMTP_USE_TLS=${SMTP_USE_TLS:-true}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+    volumes:
+      - harbour_storage:/app/storage
+      - harbour_backups:/app/backups
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  harbour_storage:
+    name: harbour_storage
+  harbour_backups:
+    name: harbour_backups

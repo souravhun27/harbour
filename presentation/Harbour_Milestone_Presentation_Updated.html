@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Harbour - Capstone Project Milestone Presentation</title>
+  <style>
+    @page {
+      size: 1920px 1080px;
+      margin: 0;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #0B1F26;
+      color: #0F172A;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      -webkit-font-smoothing: antialiased;
+    }
+    .slide {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      background: #0B1F26;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* SLIDE 1: TITLE SLIDE LAYOUT */
+    .slide-1-container {
+      display: flex;
+      height: 100%;
+      padding: 80px 100px;
+      gap: 70px;
+      background: linear-gradient(135deg, #091D24 0%, #0F2D36 60%, #153B47 100%);
+    }
+    .s1-left {
+      flex: 1.35;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .s1-milestone-tag {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #00B894;
+      text-transform: uppercase;
+      margin-bottom: 25px;
+    }
+    .s1-title {
+      font-family: Georgia, serif;
+      font-size: 88px;
+      font-weight: 800;
+      color: #FFFFFF;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+      margin-bottom: 18px;
+    }
+    .s1-subtitle {
+      font-size: 34px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.25;
+      margin-bottom: 12px;
+    }
+    .s1-quote {
+      font-size: 26px;
+      font-style: italic;
+      color: #2DD4BF;
+      margin-bottom: 35px;
+      font-weight: 400;
+    }
+    .s1-desc {
+      font-size: 20px;
+      line-height: 1.65;
+      color: #94A3B8;
+      max-width: 920px;
+      margin-bottom: 40px;
+    }
+    .s1-meta-card {
+      border: 1.5px solid rgba(45, 212, 191, 0.4);
+      background: rgba(15, 45, 54, 0.65);
+      border-radius: 14px;
+      padding: 22px 36px;
+      color: #E2E8F0;
+      font-size: 18px;
+      line-height: 1.6;
+      width: fit-content;
+      max-width: 900px;
+    }
+    .s1-meta-card strong {
+      color: #FFFFFF;
+    }
+
+    .s1-right {
+      flex: 0.85;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .s1-scope-box {
+      border: 2.5px solid #00B894;
+      background: rgba(10, 28, 33, 0.85);
+      border-radius: 36px;
+      padding: 48px 44px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.4);
+    }
+    .s1-scope-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: #2DD4BF;
+      text-transform: uppercase;
+      margin-bottom: 30px;
+    }
+    .s1-scope-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .s1-scope-list li {
+      font-size: 20px;
+      color: #E2E8F0;
+      line-height: 1.45;
+    }
+    .s1-scope-list strong {
+      display: block;
+      font-size: 22px;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+    .s1-scope-list small {
+      display: block;
+      color: #94A3B8;
+      font-size: 16px;
+    }
+
+    /* CONTENT SLIDES HEADER */
+    .slide-header {
+      background: #0B1F26;
+      border-bottom: 3.5px solid #00B894;
+      padding: 30px 80px 22px 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .header-text h2 {
+      font-family: Georgia, serif;
+      font-size: 40px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+    .header-text p {
+      font-size: 17px;
+      color: #5EEAD4;
+      margin-top: 5px;
+      font-weight: 500;
+    }
+    .slide-badge {
+      background: #00A887;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 15px;
+      border-radius: 8px;
+      padding: 12px 26px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* CONTENT SLIDES BODY */
+    .slide-body {
+      flex: 1;
+      padding: 32px 80px 24px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #F1F5F9;
+    }
+
+    /* TOP CALLOUT BANNER */
+    .callout-banner {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 16px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .callout-banner .tag {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: #0F766E;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .callout-banner p {
+      font-size: 17px;
+      line-height: 1.5;
+      color: #1E293B;
+      font-weight: 500;
+    }
+
+    /* BOTTOM GUARDRAIL BANNER */
+    .guardrail-banner {
+      border: 2px solid #2DD4BF;
+      background: #ECFDF5;
+      border-radius: 12px;
+      padding: 14px 26px;
+      margin-top: 18px;
+      flex-shrink: 0;
+    }
+    .guardrail-banner p {
+      font-size: 15px;
+      color: #0F172A;
+      line-height: 1.5;
+    }
+    .guardrail-banner strong {
+      color: #0F766E;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    /* FOOTER BAR */
+    .slide-footer {
+      background: #07171C;
+      color: #2DD4BF;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 12px 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+
+    /* GRID & CARDS */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 26px;
+      flex: 1;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 26px;
+      flex: 1;
+    }
+    .grid-3x2 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 20px;
+      flex: 1;
+    }
+    .grid-4x2 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 18px;
+      flex: 1;
+    }
+
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 24px 26px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-num-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .num-circle {
+      width: 44px;
+      height: 44px;
+      background: #00A887;
+      color: #FFFFFF;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .num-circle.dark {
+      background: #133840;
+    }
+    .card-title-group h3 {
+      font-size: 19px;
+      font-weight: 700;
+      color: #0F172A;
+      line-height: 1.25;
+    }
+    .card-title-group small {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0D9488;
+      display: block;
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .card-bullets li {
+      font-size: 15.5px;
+      color: #334155;
+      line-height: 1.5;
+      position: relative;
+      padding-left: 18px;
+    }
+    .card-bullets li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #00A887;
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    /* TABLES */
+    .table-container {
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      overflow: hidden;
+      flex: 1;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.03);
+    }
+    table.custom-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    table.custom-table th {
+      background: #0F2D36;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 16px 20px;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid #00A887;
+    }
+    table.custom-table td {
+      padding: 14px 20px;
+      font-size: 14.5px;
+      color: #334155;
+      line-height: 1.45;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    table.custom-table tr:last-child td {
+      border-bottom: none;
+    }
+    table.custom-table td strong {
+      color: #0F172A;
+      font-size: 15px;
+    }
+    table.custom-table td code {
+      background: #F1F5F9;
+      color: #0F766E;
+      font-family: Consolas, monospace;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* ARCHITECTURE DIAGRAM SPECIFICS */
+    .arch-flow-wrapper {
+      display: flex;
+      gap: 30px;
+      flex: 1;
+    }
+    .arch-left {
+      flex: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .arch-right {
+      flex: 0.5;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .arch-box {
+      border-radius: 10px;
+      padding: 14px 20px;
+      text-align: center;
+      position: relative;
+    }
+    .arch-box.dark {
+      background: #173436;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .arch-box.white {
+      background: #FFFFFF;
+      border: 1.5px solid #00A887;
+      color: #0F172A;
+    }
+    .arch-box.white h4 {
+      font-size: 16.5px;
+      color: #0F172A;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .arch-box.white p {
+      font-size: 13.5px;
+      color: #475569;
+    }
+    .arch-box.blue {
+      background: #1E3A45;
+      color: #FFFFFF;
+    }
+    .arch-box.blue h4 {
+      font-size: 16.5px;
+      color: #FFFFFF;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .arch-box.blue p {
+      font-size: 13.5px;
+      color: #CBD5E1;
+    }
+    .arch-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .arch-arrow {
+      text-align: center;
+      font-size: 14px;
+      color: #00A887;
+      font-weight: 800;
+      margin: -4px 0;
+    }
+
+    /* SEVERITY BADGES */
+    .badge-high {
+      background: #FEE2E2;
+      color: #B91C1C;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .badge-medium {
+      background: #FEF3C7;
+      color: #B45309;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 1: TITLE SLIDE                                                      -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-1">
+    <div class="slide-1-container">
+      <div class="s1-left">
+        <div>
+          <div class="s1-milestone-tag">CAPSTONE PROJECT MILESTONE PRESENTATION</div>
+          <h1 class="s1-title">HARBOUR</h1>
+          <div class="s1-subtitle">Building and Space Operations Platform</div>
+          <div class="s1-quote">“Spaces, Running Smoothly.”</div>
+          <p class="s1-desc">
+            A shared, organization-scoped web platform connecting issue reporting, maintenance triage, 
+            shared-space reservations, executive operations, and real-time repair analytics across 
+            student housing, residential, commercial, co-living, and hospitality properties.
+          </p>
+        </div>
+        <div class="s1-meta-card">
+          <p><strong>Presented by:</strong> Nimish Lohia &nbsp;|&nbsp; <strong>Milestone Update:</strong> November 2026</p>
+          <p style="margin-top: 4px; font-size: 16px; color: #CBD5E1;">
+            <strong>Stack:</strong> React 19 · Strict TypeScript · Python FastAPI · SQLAlchemy 2.x · Alembic · SQLite · Docker
+          </p>
+        </div>
+      </div>
+      <div class="s1-right">
+        <div class="s1-scope-box">
+          <div class="s1-scope-title">SYSTEM SCOPE</div>
+          <ul class="s1-scope-list">
+            <li>
+              <strong>• Multi-Tenant RBAC</strong>
+              <small>5 Roles: Platform Admin, Org Admin, Manager, Staff, Resident</small>
+            </li>
+            <li>
+              <strong>• Maintenance Lifecycle</strong>
+              <small>Strict state machine, staff timers, hold notes & audit trail</small>
+            </li>
+            <li>
+              <strong>• Space & Hardware Ops</strong>
+              <small>Timezone bookings & authenticated room/asset QR codes</small>
+            </li>
+            <li>
+              <strong>• Experience & Navigation</strong>
+              <small>4-tab resident customization, live preview & personal drag-and-drop</small>
+            </li>
+            <li>
+              <strong>• Executive Control Centre</strong>
+              <small>Real-time MTTR analytics, room recurring issues & CSV/JSON exports</small>
+            </li>
+            <li>
+              <strong>• Verified Foundation</strong>
+              <small>288 Backend + 87 Frontend tests (375 repository-backed tests passing)</small>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 2: PROBLEM STATEMENT                                                -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-2">
+    <div class="slide-header">
+      <div class="header-text">
+        <h2>Problem Statement</h2>
+        <p>Operational work in buildings gets fragmented across disconnected channels</p>
+      </div>
+      <div class="slide-badge">SLIDE 02 / 10</div>
+    </div>
+    <div class="slide-body">
+      <div class="callout-banner">
+        <span class="tag">THE COORDINATION CHALLENGE</span>
+        <p>
+          Building operations routinely spread maintenance requests, staff assignments, resident status updates, 
+          shared-space bookings, and handoffs across separate emails, chat threads, and spreadsheets—obscuring ownership and history.
+        </p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num-header">
+            <div class="num-circle">01</div>
+            <div class="card-title-group">
+              <h3>Unclear Issue Ownership</h3>
+              <small>Disconnected Channels</small>
+            </div>
+          </div>
+          <ul class="card-bullets">
+            <li>Residents lack real-time visibility into whether a reported fault is open, assigned, on hold, or resolved.</li>
+            <li>Historical work notes, photo attachments, and completion timestamps scatter across personal devices and chat threads.</li>
+            <li>Lack of clear technician accountability leads to delayed turnarounds and repeated tenant follow-ups.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-num-header">
+            <div class="num-circle">02</div>
+            <div class="card-title-group">
+              <h3>Inefficient Triage & Handoffs</h3>
+              <small>Manual Coordination</small>
+            </div>
+          </div>
+          <ul class="card-bullets">
+            <li>Managers cannot easily filter organization queues, verify active staff eligibility, or balance technician workloads.</li>
+            <li>Shared-space bookings suffer from scheduling conflicts, double-bookings, and unclear approval or cancellation rules.</li>
+            <li>Communication silos prevent timely broadcast of building emergency notices and scheduled maintenance alerts.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-num-header">
+            <div class="num-circle">03</div>
+            <div class="card-title-group">
+              <h3>Weak Tenant & Role Boundaries</h3>
+              <small>Access & Privacy Risks</small>
+            </div>
+          </div>
+          <ul class="card-bullets">
+            <li>Ad-hoc spreadsheets and group chats expose sensitive tenant records across roles or separate property organizations.</li>
+            <li>Lack of server-enforced isolation makes auditing sensitive operational actions and user permissions difficult.</li>
+            <li>Enterprise executives lack centralized oversight across multiple portfolio properties and repair metrics.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="guardrail-banner">
+        <p>
+          <strong>EXPLICIT SCOPE BOUNDARY:</strong> Harbour focuses on software workflow coordination and organization-scoped 
+          access control. It does not claim to replace emergency services, guarantee physical response times, provide 
+          property-hardware integrations, or perform automated AI fault diagnosis.
+        </p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>HARBOUR | Building & Space Operations Platform · Capstone Progress Review (Repository-Backed)</span>
+      <span>Slide 2 of 10</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 3: SDG MAPPING                                                      -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-3">
+    <div class="slide-header">
+      <div class="header-text">
+        <h2>SDG Mapping (Proposed Alignment)</h2>
+        <p>Framing building operations around resilient communities and digital infrastructure</p>
+      </div>
+      <div class="slide-badge">SLIDE 03 / 10</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card" style="border-top: 6px solid #00A887;">
+          <div class="card-num-header">
+            <div class="num-circle" style="width: 54px; height: 54px; font-size: 15px;">SDG 11</div>
+            <div class="card-title-group">
+              <small>PRIMARY ALIGNMENT</small>
+              <h3 style="font-size: 24px;">Sustainable Cities and Communities</h3>
+            </div>
+          </div>
+          <ul class="card-bullets" style="gap: 18px; margin-top: 15px;">
+            <li>Supports inclusive, safe, resilient, and well-maintained human settlements across student housing, residential, and co-living spaces.</li>
+            <li>Improves transparency between residents reporting living-space issues and property teams responsible for resolving them.</li>
+            <li>Enables structured governance of shared communal rooms, verified asset upkeep, and emergency safety announcements.</li>
+            <li>Minimizes building degradation by accelerating fault detection and physical infrastructure maintenance cycles.</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top: 6px solid #133840;">
+          <div class="card-num-header">
+            <div class="num-circle dark" style="width: 54px; height: 54px; font-size: 15px;">SDG 9</div>
+            <div class="card-title-group">
+              <small>SECONDARY ALIGNMENT</small>
+              <h3 style="font-size: 24px;">Industry, Innovation & Infrastructure</h3>
+            </div>
+          </div>
+          <ul class="card-bullets" style="gap: 18px; margin-top: 15px;">
+            <li>Digitizes operational workflows and maintainable asset registries for built physical environments.</li>
+            <li>Connects physical rooms and equipment directly to digital workflows through authenticated QR-code resolution.</li>
+            <li>Replaces fragmented paper and spreadsheet tracking with auditable, deterministic operational analytics and MTTR metrics.</li>
+            <li>Empowers facility operators with predictive workload data and transparent resolution timelines.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="guardrail-banner">
+        <p>
+          <strong>VALIDATION & MEASUREMENT REQUIREMENT (NO UNVERIFIED IMPACT CLAIMS):</strong> These alignments represent proposed 
+          project framing rather than official SDG endorsements or measured city-level outcomes. Future pilot evaluation must 
+          define and measure concrete indicators: request-resolution time, overdue-work rate, booking utilization, accessibility, and stakeholder satisfaction.
+        </p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>HARBOUR | Building & Space Operations Platform · Capstone Progress Review (Repository-Backed)</span>
+      <span>Slide 3 of 10</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 4: EXISTING SOLUTIONS & SYSTEM GAP                                  -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-4">
+    <div class="slide-header">
+      <div class="header-text">
+        <h2>Existing Solutions & System Gap</h2>
+        <p>Many everyday tools handle parts of the workflow, but fragment ownership and access</p>
+      </div>
+      <div class="slide-badge">SLIDE 04 / 10</div>
+    </div>
+    <div class="slide-body">
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th style="width: 20%;">Approach / Channel</th>
+              <th style="width: 25%;">Typical Usage</th>
+              <th style="width: 28%;">Operational Limitations</th>
+              <th style="width: 27%;">How Harbour Bridges the Gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Email & Messaging Apps</strong></td>
+              <td>Ad-hoc fault reporting, tenant chat groups, and resident status inquiries.</td>
+              <td>History and ownership scatter across threads; no structured status transitions, SLA checks, or workload metrics.</td>
+              <td>Connects <code>Report &rarr; Triage &rarr; Assignment &rarr; Progress &rarr; History</code> in one single auditable transactional record.</td>
+            </tr>
+            <tr>
+              <td><strong>Spreadsheets & Paper Logs</strong></td>
+              <td>Manual maintenance queues, physical sign-in sheets, and room booking rosters.</td>
+              <td>Manual handoffs, weak role-based access control, no double-booking locks, easy accidental edits or data loss.</td>
+              <td>Database-enforced tenant boundaries, role-scoped views, and transactional booking interval checks with half-open overlap detection.</td>
+            </tr>
+            <tr>
+              <td><strong>Disconnected Property Tools</strong></td>
+              <td>Separate disparate tools for ticketing, announcements, directory info, and keys.</td>
+              <td>Information silos across isolated systems; inconsistent permissions between residents, staff, managers, and executives.</td>
+              <td>Unified organization-aware workspace integrating maintenance, bookings, info hub, QR codes, executive control centre, and MTTR analytics.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout-banner" style="margin-top: 20px; margin-bottom: 0;">
+        <span class="tag">SYSTEM-LEVEL GAP ADDRESSED BY HARBOUR</span>
+        <p>
+          Harbour provides end-to-end continuity between reporting, triage, staff assignment, progress tracking, executive oversight, 
+          and resident communication inside strict organization boundaries. Note: This comparison frames the engineering problem; 
+          empirical competitor benchmarking and user interviews remain future validation work.
+        </p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>HARBOUR | Building & Space Operations Platform · Capstone Progress Review (Repository-Backed)</span>
+      <span>Slide 4 of 10</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 5: STAKEHOLDERS & SYSTEM REQUIREMENTS                               -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-5">
+    <div class="slide-header">
+      <div class="header-text">
+        <h2>Stakeholders & System Requirements</h2>
+        <p>Six distinct personas governed by strict tenant boundaries and non-functional guardrails</p>
+      </div>
+      <div class="slide-badge">SLIDE 05 / 10</div>
+    </div>
+    <div class="slide-body">
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th style="width: 22%;">Stakeholder</th>
+              <th style="width: 22%;">System Role / Scope</th>
+              <th style="width: 56%;">Core Functional Needs Represented in Repository</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Resident</strong></td>
+              <td><code>RESIDENT</code> (Org Member)</td>
+              <td>Report & track own maintenance requests; attach photos; scan room/asset QR codes; request shared-space bookings; view published announcements & info hub; message managers.</td>
+            </tr>
+            <tr>
+              <td><strong>Maintenance Staff</strong></td>
+              <td><code>STAFF</code> (Org Member)</td>
+              <td>View active assigned queue & completed history; start, hold (with mandatory reason), resume, or complete work; record append-only work notes; access permitted attachments & personal analytics.</td>
+            </tr>
+            <tr>
+              <td><strong>Organization Manager</strong></td>
+              <td><code>MANAGER</code> (Org Member)</td>
+              <td>Triage & assign maintenance; manage members & invitations; configure 4-tab resident experience, live resident preview, space bookings, QR codes, announcements, and personal drag-and-drop dashboard.</td>
+            </tr>
+            <tr>
+              <td><strong>Organisation Administrator</strong></td>
+              <td><code>ORGANIZATION_ADMIN</code> (Org Member)</td>
+              <td>Executive Control Centre: oversee people directory, building performance breakdown, MTTR repair analytics (time to acknowledge/assign/resolve), top recurring problem rooms, and CSV/JSON reporting exports.</td>
+            </tr>
+            <tr>
+              <td><strong>Platform Administrator</strong></td>
+              <td><code>is_platform_admin</code> (System)</td>
+              <td>Review cross-organization summaries, suspend/reactivate orgs & users, inspect platform audit logs, invite new organization admins with secure token links, configure global flags.</td>
+            </tr>
+            <tr>
+              <td><strong>Operator / Developer</strong></td>
+              <td><code>Infrastructure / CLI</code></td>
+              <td>Configure production secrets & CORS origins, run Alembic migrations, protect local file storage, execute verified backups/restores, and monitor <code>/health</code> & <code>/ready</code> probes.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="guardrail-banner">
+        <p>
+          <strong>NON-FUNCTIONAL & SECURITY GUARDRAILS VISIBLE IN CODE:</strong> &nbsp;
+          • Argon2id Password Hashing &nbsp;• JWT Bearer Auth + token_version Session Revocation &nbsp;• Composite Foreign-Key Tenant Isolation &nbsp;
+          • React ErrorBoundaries & Safe UI Fallbacks &nbsp;• Sliding-Window Rate Limiting (HTTP 429) &nbsp;• MIME Signature & Size Upload Checks &nbsp;• X-Request-ID & Security Headers
+        </p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>HARBOUR | Building & Space Operations Platform · Capstone Progress Review (Repository-Backed)</span>
+      <span>Slide 5 of 10</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 6: PROPOSED SOLUTION & IMPLEMENTED CAPABILITIES                     -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-6">
+    <div class="slide-header">
+      <div class="header-text">
+        <h2>Proposed Solution & Implemented Capabilities</h2>
+        <p>A shared, organization-scoped operational workspace implemented across 17+ repository phases</p>
+      </div>
+      <div class="slide-badge">SLIDE 06 / 10</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3x2">
+        <div class="card">
+          <div class="card-num-header">
+            <div class="num-circle">01</div>
+            <div class="card-title-group">
+              <h3>Maintenance Lifecycle</h3>
+              <small>End-to-End State Machine</small>
+            </div>
+          </div>
+          <p style="font-size: 14.5px; color: #475569; line-height: 1.5;">
+            Residents submit issues; managers triage priority (LOW–URGENT) and assign active staff; staff start, hold, resume, 
+            or complete work with an append-only status & note timeline and resolution timers.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-num-header">
+            <div class="num-circle">02</div>
+            <div class="card-title-group">
+              <h3>Bookings & Space Registry</h3>
+              <small>Timezone-Safe Reservations</small>
+            </div>
+          </div>
+          <p style="font-size: 14.5px; color: #475569; line-height: 1.5;">
+            Managers configure rooms & capacities; residents book intervals in organization-local wall-clock time (stored in UTC) 
+            with half-open conflict detection and approval workflows.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-num-header">
+            <div class="num-circle">03</div>
+            <div class="card-title-group">
+              <h3>Resident Experience & Preview</h3>
+              <small>4-Tab Manager & Live Preview</small>
+            </div>
+          </div>
+          <p style="font-size: 14.5px; color: #475569; line-height: 1.5;">
+            4-tab resident customization engine: (A) Layout & Order, (B) 7 Resident Sections Directory, (C) Appearance & Presets, 
+            and (D) Live Resident Preview simulator with private draft vs. published state isolation.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-num-header">
+            <div class="num-circle">04</div>
+            <div class="card-title-group">
+              <h3>Announcements & Alerts</h3>
+              <small>Targeted Internal Comms</small>
+            </div>
+          </div>
+          <p style="font-size: 14.5px; color: #475569; line-height: 1.5;">
+            Manager draft, preview, publish, pin, and archive workflows with audience targeting; transactional in-app notifications 
+            with deduplicated event keys and recipient unread counts.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-num-header">
+            <div class="num-circle">05</div>
+            <div class="card-title-group">
+              <h3>Attachments & QR Codes</h3>
+              <small>Protected Local Storage</small>
+            </div>
+          </div>
+          <p style="font-size: 14.5px; color: #475569; line-height: 1.5;">
+            Private maintenance file uploads (JPEG, PNG, WebP, PDF) with MIME/size validation & SHA-256 deduplication; 
+            manager-generated room/asset QR codes with pre-filled issue links.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-num-header">
+            <div class="num-circle">06</div>
+            <div class="card-title-group">
+              <h3>Control Centre & MTTR Analytics</h3>
+              <small>Executive Oversight & Analytics</small>
+            </div>
+          </div>
+          <p style="font-size: 14.5px; color: #475569; line-height: 1.5;">
+            Organisation Admin Control Centre with 13 modular sections; real-time MTTR tracking (acknowledgment, assignment, active repair duration, 
+            total resolution); building performance and staff workload distribution.
+          </p>
+        </div>
+      </div>
+      <div class="guardrail-banner">
+        <p>
+          <strong>SECTION-WISE DRAG-AND-DROP PERSONALIZATION:</strong> Modern category-aware drag-and-drop layout manager 
+          matching sidebar hierarchies across 5 sections (Overview, Spaces, Comms, People, Config) with instant sidebar sync and full keyboard accessibility.
+        </p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>HARBOUR | Building & Space Operations Platform · Capstone Progress Review (Repository-Backed)</span>
+      <span>Slide 6 of 10</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 7: SYSTEM ARCHITECTURE DIAGRAM                                      -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-7">
+    <div class="slide-header">
+      <div class="header-text">
+        <h2>System Architecture Diagram</h2>
+        <p>Layered, tenant-aware client-server architecture with strict database and storage boundaries</p>
+      </div>
+      <div class="slide-badge">SLIDE 07 / 10</div>
+    </div>
+    <div class="slide-body">
+      <div class="arch-flow-wrapper">
+        <div class="arch-left">
+          <div class="arch-box dark">
+            USER ROLES | Resident · Maintenance Staff · Organization Manager · Organisation Admin · Platform Administrator
+          </div>
+          <div class="arch-arrow">&#9660;</div>
+          <div class="arch-box white">
+            <h4>FRONTEND PRESENTATION LAYER &mdash; React 19 + Strict TypeScript + Vite SPA</h4>
+            <p>Role-Scoped Views (/app/resident, /staff, /manager, /admin-center, /platform) · Section-Wise DND Builder · React ErrorBoundary · Light/Dark Mode</p>
+          </div>
+          <div class="arch-arrow">&#9660; HTTPS / JSON / Bearer JWT &#9660;</div>
+          <div class="arch-box blue">
+            <h4>API & DOMAIN SERVICE LAYER &mdash; Python FastAPI REST Service</h4>
+            <p>auth | maintenance | bookings | information | announcements | members/invitations | QR/files | experience | org_admin_center | analytics | platform</p>
+            <p style="font-size: 12px; color: #94A3B8; margin-top: 3px;">
+              Server Dependencies: get_current_user · require_organization_role · require_org_admin · require_platform_admin · Sliding Rate Limiter
+            </p>
+          </div>
+          <div class="arch-arrow">&#9660;</div>
+          <div class="arch-dual">
+            <div class="arch-box white" style="border-color: #CBD5E1;">
+              <h4>ORM & MIGRATION LAYER</h4>
+              <p>SQLAlchemy 2.x + Alembic Versions</p>
+            </div>
+            <div class="arch-box white" style="border-color: #CBD5E1;">
+              <h4>FILE & QR VALIDATION SERVICE</h4>
+              <p>MIME Signature Check · SHA-256 Hash</p>
+            </div>
+          </div>
+          <div class="arch-dual">
+            <div class="arch-box dark" style="background: #0F2D36;">
+              <h4 style="color: #2DD4BF;">RELATIONAL DATABASE (SQLite / PG)</h4>
+              <p style="color: #CBD5E1; font-size: 12.5px;">harbour.db · PRAGMA foreign_keys=1 · Composite FKs · CheckConstraints</p>
+            </div>
+            <div class="arch-box dark" style="background: #134E4A;">
+              <h4 style="color: #2DD4BF;">PRIVATE LOCAL STORAGE</h4>
+              <p style="color: #CBD5E1; font-size: 12.5px;">Protected Attachments & Room/Asset QR PNGs</p>
+            </div>
+          </div>
+        </div>
+        <div class="arch-right">
+          <div style="font-weight: 800; font-size: 16px; color: #0F766E; letter-spacing: 0.08em; border-bottom: 2px solid #00A887; padding-bottom: 6px;">
+            SECURITY & OPS
+          </div>
+          <div>
+            <strong style="font-size: 15px; color: #0F172A; display: block;">Tenant Isolation</strong>
+            <p style="font-size: 13.5px; color: #475569; line-height: 1.4; margin-top: 3px;">
+              Composite DB foreign keys & server dependencies strictly enforce organization_id isolation on all tenant queries.
+            </p>
+          </div>
+          <div>
+            <strong style="font-size: 15px; color: #0F172A; display: block;">Auth Hardening</strong>
+            <p style="font-size: 13.5px; color: #475569; line-height: 1.4; margin-top: 3px;">
+              Argon2id hashes, short-lived JWTs, token_version instant revocation, and 30-min expiring password reset links.
+            </p>
+          </div>
+          <div>
+            <strong style="font-size: 15px; color: #0F172A; display: block;">UI Fault Tolerance</strong>
+            <p style="font-size: 13.5px; color: #475569; line-height: 1.4; margin-top: 3px;">
+              Global React ErrorBoundary catches unexpected exceptions and displays inline recovery UI, eliminating blank screens.
+            </p>
+          </div>
+          <div>
+            <strong style="font-size: 15px; color: #0F172A; display: block;">Deployment Assets</strong>
+            <p style="font-size: 13.5px; color: #475569; line-height: 1.4; margin-top: 3px;">
+              Multi-stage non-root Dockerfile, Docker Compose, automated backup.py, and verify-ready restore.py.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>HARBOUR | Building & Space Operations Platform · Capstone Progress Review (Repository-Backed)</span>
+      <span>Slide 7 of 10</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 8: FEASIBILITY, RISKS & MITIGATIONS                                 -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-8">
+    <div class="slide-header">
+      <div class="header-text">
+        <h2>Feasibility, Risks & Mitigations</h2>
+        <p>Working full-stack foundation verified by automated tests; deployment validation is the next gate</p>
+      </div>
+      <div class="slide-badge">SLIDE 08 / 10</div>
+    </div>
+    <div class="slide-body">
+      <div class="callout-banner" style="border-left: 5px solid #00B894;">
+        <span class="tag">FEASIBILITY STATUS: REPOSITORY-BACKED RIGOR</span>
+        <p>
+          Coherent React/FastAPI implementation with Alembic migrations, <strong>288 backend pytest tests</strong>, 
+          <strong>87 frontend vitest tests (375 total tests)</strong>, container files, and automated backup/restore scripts.
+        </p>
+      </div>
+      <div class="table-container">
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th style="width: 20%;">Risk Area</th>
+              <th style="width: 10%;">Severity</th>
+              <th style="width: 35%;">Assessment & Technical Risk</th>
+              <th style="width: 35%;">Implemented / Planned Mitigation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Cross-Tenant Data Isolation</strong></td>
+              <td><span class="badge-high">HIGH</span></td>
+              <td>Unauthorized cross-organization access to requests, exports, or private files.</td>
+              <td>Keep authorization in server-side dependencies and services; test every role boundary; audit CSV/JSON exports and file/QR paths.</td>
+            </tr>
+            <tr>
+              <td><strong>Authentication & Secrets</strong></td>
+              <td><span class="badge-high">HIGH</span></td>
+              <td>Misconfigured signing secrets, wildcard CORS, or proxy IP spoofing.</td>
+              <td>Argon2 hashing, token_version revocation, sliding-window rate limits, and fail-fast startup checks for <code>JWT_SECRET_KEY</code> and <code>FRONTEND_ORIGINS</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>Frontend Runtime Faults & Layouts</strong></td>
+              <td><span class="badge-medium">MEDIUM</span></td>
+              <td>Unhandled component exceptions crashing root UI into blank screen; check constraint mismatches on dynamic layouts.</td>
+              <td>Global React ErrorBoundary with recovery action; defensive fallback defaults; strict synchronization between DB check constraints and service roles.</td>
+            </tr>
+            <tr>
+              <td><strong>Upload & Storage Security</strong></td>
+              <td><span class="badge-medium">MEDIUM</span></td>
+              <td>Local storage durability; lack of cloud object storage or antivirus scan.</td>
+              <td>Private local storage with MIME/size validation & SHA-256 deduplication; establish retention, backup drills, and malware scanning before production.</td>
+            </tr>
+            <tr>
+              <td><strong>Database & Concurrency</strong></td>
+              <td><span class="badge-medium">MEDIUM</span></td>
+              <td>SQLite write contention under concurrency; SMTP depends on external setup.</td>
+              <td>BEGIN IMMEDIATE booking locks; verified PostgreSQL migration path; verify end-to-end delivery for reset links and invitations.</td>
+            </tr>
+            <tr>
+              <td><strong>Adoption, Usability & Scope</strong></td>
+              <td><span class="badge-medium">MEDIUM</span></td>
+              <td>Broad multi-role scope can dilute validation; complex navigation.</td>
+              <td>Section-wise drag-and-drop navigation manager; full keyboard accessibility; role-scoped walkthroughs and verified usability feedback.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>HARBOUR | Building & Space Operations Platform · Capstone Progress Review (Repository-Backed)</span>
+      <span>Slide 8 of 10</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 9: PROJECT TIMELINE & IMPLEMENTED MILESTONES                        -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-9">
+    <div class="slide-header">
+      <div class="header-text">
+        <h2>Project Timeline & Implemented Milestones</h2>
+        <p>Phased engineering delivery across core operations, administration, experience, and hardening</p>
+      </div>
+      <div class="slide-badge">SLIDE 09 / 10</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-4x2">
+        <div class="card" style="border-top: 4px solid #00A887;">
+          <small style="font-weight: 800; color: #0D9488; font-size: 13px;">PHASE 1-4</small>
+          <h3 style="font-size: 18px; margin: 4px 0 8px 0;">Scope & Foundation</h3>
+          <p style="font-size: 14px; color: #475569; line-height: 1.45;">
+            Core FastAPI foundation, relational SQLAlchemy schema migrations, Argon2 auth, and platform admin bootstrap.
+          </p>
+          <small style="font-weight: 700; color: #0F766E; margin-top: auto; padding-top: 8px;">Delivered: Multi-tenant core</small>
+        </div>
+        <div class="card" style="border-top: 4px solid #00A887;">
+          <small style="font-weight: 800; color: #0D9488; font-size: 13px;">PHASE 5-7</small>
+          <h3 style="font-size: 18px; margin: 4px 0 8px 0;">Maintenance Lifecycle</h3>
+          <p style="font-size: 14px; color: #475569; line-height: 1.45;">
+            Transactional work order state machine, manager triage queues, staff task execution, and work notes.
+          </p>
+          <small style="font-weight: 700; color: #0F766E; margin-top: auto; padding-top: 8px;">Delivered: Work order engine</small>
+        </div>
+        <div class="card" style="border-top: 4px solid #00A887;">
+          <small style="font-weight: 800; color: #0D9488; font-size: 13px;">PHASE 8-10</small>
+          <h3 style="font-size: 18px; margin: 4px 0 8px 0;">Spaces & Comms</h3>
+          <p style="font-size: 14px; color: #475569; line-height: 1.45;">
+            Timezone-safe space reservations, building information hub, announcements, and in-app notification center.
+          </p>
+          <small style="font-weight: 700; color: #0F766E; margin-top: auto; padding-top: 8px;">Delivered: Shared spaces & alerts</small>
+        </div>
+        <div class="card" style="border-top: 4px solid #00A887;">
+          <small style="font-weight: 800; color: #0D9488; font-size: 13px;">PHASE 11-13</small>
+          <h3 style="font-size: 18px; margin: 4px 0 8px 0;">QR Network & Files</h3>
+          <p style="font-size: 14px; color: #475569; line-height: 1.45;">
+            Manager QR generation for rooms/assets, secure local attachment uploads, and email-based invitation flows.
+          </p>
+          <small style="font-weight: 700; color: #0F766E; margin-top: auto; padding-top: 8px;">Delivered: Smart QR & storage</small>
+        </div>
+        <div class="card" style="border-top: 4px solid #0D9488;">
+          <small style="font-weight: 800; color: #0D9488; font-size: 13px;">PHASE 14-15</small>
+          <h3 style="font-size: 18px; margin: 4px 0 8px 0;">Resident Experience</h3>
+          <p style="font-size: 14px; color: #475569; line-height: 1.45;">
+            4-tab Resident Dashboard Management Centre, live resident preview, presets, and private draft vs. publish separation.
+          </p>
+          <small style="font-weight: 700; color: #0F766E; margin-top: auto; padding-top: 8px;">Delivered: Experience engine</small>
+        </div>
+        <div class="card" style="border-top: 4px solid #0D9488;">
+          <small style="font-weight: 800; color: #0D9488; font-size: 13px;">PHASE 16-17</small>
+          <h3 style="font-size: 18px; margin: 4px 0 8px 0;">Hardening & Security</h3>
+          <p style="font-size: 14px; color: #475569; line-height: 1.45;">
+            Rate limiting, password recovery flows, token-version revocation, formula-safe CSV export, and Docker containers.
+          </p>
+          <small style="font-weight: 700; color: #0F766E; margin-top: auto; padding-top: 8px;">Delivered: Hardened auth & ops</small>
+        </div>
+        <div class="card" style="border-top: 4px solid #133840;">
+          <small style="font-weight: 800; color: #0D9488; font-size: 13px;">MILESTONE</small>
+          <h3 style="font-size: 18px; margin: 4px 0 8px 0;">Org Admin Centre</h3>
+          <p style="font-size: 14px; color: #475569; line-height: 1.45;">
+            13-section Executive Control Centre, MTTR analytics, recurring problem room flags, and technician workload reports.
+          </p>
+          <small style="font-weight: 700; color: #0F766E; margin-top: auto; padding-top: 8px;">Delivered: Executive analytics</small>
+        </div>
+        <div class="card" style="border-top: 4px solid #133840;">
+          <small style="font-weight: 800; color: #0D9488; font-size: 13px;">MILESTONE</small>
+          <h3 style="font-size: 18px; margin: 4px 0 8px 0;">Personalization & DND</h3>
+          <p style="font-size: 14px; color: #475569; line-height: 1.45;">
+            Section-wise drag-and-drop navigation manager, immediate sidebar synchronization, and React ErrorBoundary stability.
+          </p>
+          <small style="font-weight: 700; color: #0F766E; margin-top: auto; padding-top: 8px;">Delivered: Resilient modern UX</small>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>HARBOUR | Building & Space Operations Platform · Capstone Progress Review (Repository-Backed)</span>
+      <span>Slide 9 of 10</span>
+    </div>
+  </section>
+
+  <!-- ========================================================================= -->
+  <!-- SLIDE 10: EXPECTED OUTCOMES & EVALUATION PLAN                             -->
+  <!-- ========================================================================= -->
+  <section class="slide" id="slide-10">
+    <div class="slide-header">
+      <div class="header-text">
+        <h2>Expected Outcomes & Evaluation Plan</h2>
+        <p>Expected operational benefits and pilot evaluation metrics to measure before claiming impact</p>
+      </div>
+      <div class="slide-badge">SLIDE 10 / 10</div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card" style="border-left: 6px solid #00A887;">
+          <h3 style="font-size: 20px; color: #0F766E; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.05em;">
+            EXPECTED OPERATIONAL OUTCOMES
+          </h3>
+          <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div>
+              <strong style="font-size: 16px; color: #0F172A;">1. Clear Maintenance Ownership & History</strong>
+              <p style="font-size: 14.5px; color: #475569; line-height: 1.45; margin-top: 2px;">
+                Every request retains a transparent, chronological record of status transitions, staff assignments, and append-only work notes from creation to completion.
+              </p>
+            </div>
+            <div>
+              <strong style="font-size: 16px; color: #0F172A;">2. Coordinated Multi-Role Communication</strong>
+              <p style="font-size: 14.5px; color: #475569; line-height: 1.45; margin-top: 2px;">
+                Residents, staff, managers, and executives interact through structured announcements, targeted in-app notifications, and organization conversations.
+              </p>
+            </div>
+            <div>
+              <strong style="font-size: 16px; color: #0F172A;">3. Consolidated Executive Views & MTTR Analytics</strong>
+              <p style="font-size: 14.5px; color: #475569; line-height: 1.45; margin-top: 2px;">
+                Managers and Organisation Admins gain unified oversight of maintenance queues, shared-space bookings, QR assets, and deterministic repair analytics within strict tenant boundaries.
+              </p>
+            </div>
+            <div>
+              <strong style="font-size: 16px; color: #0F172A;">4. Resilient Experience & Sidebar Synchronization</strong>
+              <p style="font-size: 14.5px; color: #475569; line-height: 1.45; margin-top: 2px;">
+                Personal drag-and-drop navigation managers update the sidebar immediately without full reloads, protected by React ErrorBoundaries against white screens.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="border-left: 6px solid #133840; background: #0E2730; color: #FFFFFF;">
+          <h3 style="font-size: 20px; color: #2DD4BF; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.05em;">
+            PILOT EVALUATION PLAN & METRICS
+          </h3>
+          <div style="display: flex; flex-direction: column; gap: 18px;">
+            <div>
+              <strong style="font-size: 16px; color: #FFFFFF;">• Workflow & Security Verification</strong>
+              <p style="font-size: 14.5px; color: #94A3B8; line-height: 1.45; margin-top: 3px;">
+                Test request creation, staff assignment, status transitions, booking conflict locks, admin invitations, and explicit cross-organization denial (404/403).
+              </p>
+            </div>
+            <div>
+              <strong style="font-size: 16px; color: #FFFFFF;">• Quantitative Pilot Indicators (MTTR)</strong>
+              <p style="font-size: 14.5px; color: #94A3B8; line-height: 1.45; margin-top: 3px;">
+                Compare baseline vs. pilot workflows across median time to acknowledge, assign, and complete requests (MTTR), reopened/overdue work rates, and space booking utilization.
+              </p>
+            </div>
+            <div>
+              <strong style="font-size: 16px; color: #FFFFFF;">• Fault Tolerance & Accessibility Feedback</strong>
+              <p style="font-size: 14.5px; color: #94A3B8; line-height: 1.45; margin-top: 3px;">
+                Validate React ErrorBoundary recovery, defensive data fallbacks, full keyboard navigation (arrow key DND), responsive layouts (375px–1440px), and participant satisfaction.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="guardrail-banner">
+        <p>
+          <strong>RECOMMENDED IMMEDIATE SEQUENCE:</strong> (1) Establish clean repeatable deployment &rarr; 
+          (2) Run automated suites (<strong>288 backend + 87 frontend tests = 375 total tests</strong>) &rarr; 
+          (3) Complete tenant-boundary review &rarr; (4) Conduct stakeholder walkthroughs.
+        </p>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span>HARBOUR | Building & Space Operations Platform · Capstone Progress Review (Repository-Backed)</span>
+      <span>Slide 10 of 10</span>
+    </div>
+  </section>
+
+</body>
+</html>
