@@ -8,7 +8,10 @@ import {
   RefreshCw,
   ShieldCheck,
   Sun,
+  Menu,
+  X,
 } from "lucide-react";
+import { NavIcon } from "./NavIcon";
 import type { Navigate } from "../App";
 import { PICK_WORKSPACE_KEY, useAuth } from "../auth/AuthContext";
 import { WORKSPACE_KEY } from "../lib/doors";
@@ -258,6 +261,11 @@ export function AppShell({
 }) {
   const { signOut, getAccessToken, invalidateSession } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  // Phones: the menu is hidden behind a "Menu" button and opens as a full list.
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+  useEffect(() => {
+    setIsMobileNavOpen(false);
+  }, [pathname]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -713,10 +721,20 @@ export function AppShell({
   return (
     <div className={`workspace-app ${isSidebarCollapsed ? "sidebar-is-collapsed" : ""}`}>
       <a className="skip-link" href="#workspace-main">Skip to workspace</a>
-      <aside className={`workspace-sidebar ${isSidebarCollapsed ? "is-collapsed" : ""}`}>
+      <aside className={`workspace-sidebar ${isSidebarCollapsed ? "is-collapsed" : ""} ${isMobileNavOpen ? "mobile-nav-open" : ""}`}>
         <div className="workspace-sidebar-header">
           <div className="sidebar-brand-row">
             <Brand navigate={navigate} compact={isSidebarCollapsed} />
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              onClick={() => setIsMobileNavOpen((open) => !open)}
+              aria-expanded={isMobileNavOpen}
+              aria-controls="workspace-mobile-menu"
+            >
+              {isMobileNavOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              <span>{isMobileNavOpen ? "Close" : "Menu"}</span>
+            </button>
             <button
               type="button"
               className="sidebar-collapse-toggle"
@@ -747,7 +765,14 @@ export function AppShell({
             </label>
           )}
         </div>
-        <div className="workspace-sidebar-nav-container">
+        <div
+          className="workspace-sidebar-nav-container"
+          id="workspace-mobile-menu"
+          onClick={(event) => {
+            // Picking a page on a phone closes the menu.
+            if ((event.target as HTMLElement).closest("button")) setIsMobileNavOpen(false);
+          }}
+        >
           <span className="workspace-nav-label">HARBOUR</span>
           <nav aria-label="Workspace navigation" className="workspace-nav">
           {activeMembership?.role === "ORGANIZATION_ADMIN" ? (
@@ -761,7 +786,7 @@ export function AppShell({
                 title="Overview"
                 aria-label="Overview"
               >
-                <span className="workspace-nav-symbol overview-symbol" aria-hidden="true" />
+                <NavIcon label="Overview" />
                 <span className="nav-item-label">Overview</span>
               </button>
 
@@ -774,7 +799,7 @@ export function AppShell({
                 title="People & Access"
                 aria-label="People & Access"
               >
-                <span className="workspace-nav-symbol members-symbol" aria-hidden="true" />
+                <NavIcon label="People & Access" />
                 <span className="nav-item-label">People & Access</span>
               </button>
               <button
@@ -785,7 +810,7 @@ export function AppShell({
                 title="Invite & join"
                 aria-label="Invite & join"
               >
-                <span className="workspace-nav-symbol members-symbol" aria-hidden="true" />
+                <NavIcon label="Invite & join" />
                 <span className="nav-item-label">Invite &amp; join</span>
               </button>
               <button
@@ -796,7 +821,7 @@ export function AppShell({
                 title="Owner & Co-admins"
                 aria-label="Owner & Co-admins"
               >
-                <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                <NavIcon label="Owner & Co-admins" />
                 <span className="nav-item-label">Owner &amp; Co-admins</span>
               </button>
               <button
@@ -807,7 +832,7 @@ export function AppShell({
                 title="Positions & Template"
                 aria-label="Positions & Template"
               >
-                <span className="workspace-nav-symbol members-symbol" aria-hidden="true" />
+                <NavIcon label="Positions & Template" />
                 <span className="nav-item-label">Positions &amp; Template</span>
               </button>
               <button
@@ -818,7 +843,7 @@ export function AppShell({
                 title="Teams & Routing"
                 aria-label="Teams & Routing"
               >
-                <span className="workspace-nav-symbol overview-symbol" aria-hidden="true" />
+                <NavIcon label="Teams & Routing" />
                 <span className="nav-item-label">Teams &amp; Routing</span>
               </button>
               <button
@@ -829,7 +854,7 @@ export function AppShell({
                 title="Manager Oversight"
                 aria-label="Manager Oversight"
               >
-                <span className="workspace-nav-symbol overview-symbol" aria-hidden="true" />
+                <NavIcon label="Manager Oversight" />
                 <span className="nav-item-label">Manager Oversight</span>
               </button>
               <button
@@ -840,7 +865,7 @@ export function AppShell({
                 title="Staff Monitoring"
                 aria-label="Staff Monitoring"
               >
-                <span className="workspace-nav-symbol spaces-symbol" aria-hidden="true" />
+                <NavIcon label="Staff Monitoring" />
                 <span className="nav-item-label">Staff Monitoring</span>
               </button>
 
@@ -853,7 +878,7 @@ export function AppShell({
                 title="Buildings & Spaces"
                 aria-label="Buildings & Spaces"
               >
-                <span className="workspace-nav-symbol spaces-symbol" aria-hidden="true" />
+                <NavIcon label="Buildings & Spaces" />
                 <span className="nav-item-label">Buildings & Spaces</span>
               </button>
               <button
@@ -864,7 +889,7 @@ export function AppShell({
                 title="Maintenance & Complaints"
                 aria-label="Maintenance & Complaints"
               >
-                <span className="workspace-nav-symbol overview-symbol" aria-hidden="true" />
+                <NavIcon label="Maintenance & Complaints" />
                 <span className="nav-item-label">Maintenance & Complaints</span>
               </button>
               <button
@@ -875,7 +900,7 @@ export function AppShell({
                 title="Repair History & Timestamps"
                 aria-label="Repair History & Timestamps"
               >
-                <span className="workspace-nav-symbol history-symbol" aria-hidden="true" />
+                <NavIcon label="Repair History & Timestamps" />
                 <span className="nav-item-label">Repair History & Timestamps</span>
               </button>
               <button
@@ -886,7 +911,7 @@ export function AppShell({
                 title="Bookings & Resources"
                 aria-label="Bookings & Resources"
               >
-                <span className="workspace-nav-symbol spaces-symbol" aria-hidden="true" />
+                <NavIcon label="Bookings & Resources" />
                 <span className="nav-item-label">Bookings & Resources</span>
               </button>
               <button
@@ -897,7 +922,7 @@ export function AppShell({
                 title="Announcements"
                 aria-label="Announcements"
               >
-                <span className="workspace-nav-symbol information-symbol" aria-hidden="true" />
+                <NavIcon label="Announcements" />
                 <span className="nav-item-label">Announcements</span>
               </button>
 
@@ -910,7 +935,7 @@ export function AppShell({
                 title="Reports & Analytics"
                 aria-label="Reports & Analytics"
               >
-                <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                <NavIcon label="Reports & Analytics" />
                 <span className="nav-item-label">Reports & Analytics</span>
               </button>
               <button
@@ -921,7 +946,7 @@ export function AppShell({
                 title="Organization Activity"
                 aria-label="Organization Activity"
               >
-                <span className="workspace-nav-symbol history-symbol" aria-hidden="true" />
+                <NavIcon label="Organization Activity" />
                 <span className="nav-item-label">Organization Activity</span>
               </button>
               <button
@@ -932,7 +957,7 @@ export function AppShell({
                 title="Organization Settings"
                 aria-label="Organization Settings"
               >
-                <span className="workspace-nav-symbol information-symbol" aria-hidden="true" />
+                <NavIcon label="Organization Settings" />
                 <span className="nav-item-label">Organization Settings</span>
               </button>
               <button
@@ -943,7 +968,7 @@ export function AppShell({
                 title="Support Access"
                 aria-label="Support Access"
               >
-                <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                <NavIcon label="Support Access" />
                 <span className="nav-item-label">Support Access</span>
               </button>
               {activeMembership?.is_owner && (
@@ -955,7 +980,7 @@ export function AppShell({
                   title="Owner Area"
                   aria-label="Owner Area"
                 >
-                  <span className="workspace-nav-symbol overview-symbol" aria-hidden="true" />
+                  <NavIcon label="Owner Area" />
                   <span className="nav-item-label">Owner Area</span>
                 </button>
               )}
@@ -967,7 +992,7 @@ export function AppShell({
                 title="Customize dashboard"
                 aria-label="Customize dashboard"
               >
-                <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                <NavIcon label="Customize dashboard" />
                 <span className="nav-item-label">Customize dashboard</span>
               </button>
             </>
@@ -998,7 +1023,7 @@ export function AppShell({
                           }
                         }}
                       >
-                        <span className={`workspace-nav-symbol ${config.symbol}`} aria-hidden="true" />
+                        <NavIcon label={label} widget={section.widget} />
                         <span className="nav-item-label">{label}</span>
                         {isMessages && unreadMessages > 0 && (
                           <span className="nav-badge" aria-label={`${unreadMessages} unread`}>
@@ -1022,7 +1047,7 @@ export function AppShell({
                     title="Platform"
                     aria-label="Platform"
                   >
-                    <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                    <NavIcon label="Platform" />
                     <span className="nav-item-label">Platform</span>
                   </button>
                 </>
@@ -1037,7 +1062,7 @@ export function AppShell({
                 title="My account"
                 aria-label="My account"
               >
-                <span className="workspace-nav-symbol account-symbol" aria-hidden="true" />
+                <NavIcon label="My account" />
                 <span className="nav-item-label">My account</span>
               </button>
             </>
@@ -1052,7 +1077,7 @@ export function AppShell({
                 title="Assigned work"
                 aria-label="Assigned work"
               >
-                <span className="workspace-nav-symbol overview-symbol" aria-hidden="true" />
+                <NavIcon label="Assigned work" />
                 <span className="nav-item-label">Assigned work</span>
               </button>
 
@@ -1065,7 +1090,7 @@ export function AppShell({
                 title="Shared spaces"
                 aria-label="Shared spaces"
               >
-                <span className="workspace-nav-symbol spaces-symbol" aria-hidden="true" />
+                <NavIcon label="Shared spaces" />
                 <span className="nav-item-label">Shared spaces</span>
               </button>
               <button
@@ -1076,7 +1101,7 @@ export function AppShell({
                 title="Building information"
                 aria-label="Building information"
               >
-                <span className="workspace-nav-symbol information-symbol" aria-hidden="true" />
+                <NavIcon label="Building information" />
                 <span className="nav-item-label">Building information</span>
               </button>
               <button
@@ -1087,7 +1112,7 @@ export function AppShell({
                 title="Announcements"
                 aria-label="Announcements"
               >
-                <span className="workspace-nav-symbol information-symbol" aria-hidden="true" />
+                <NavIcon label="Announcements" />
                 <span className="nav-item-label">Announcements</span>
               </button>
 
@@ -1100,7 +1125,7 @@ export function AppShell({
                 title="My work summary"
                 aria-label="My work summary"
               >
-                <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                <NavIcon label="My work summary" />
                 <span className="nav-item-label">My work summary</span>
               </button>
 
@@ -1115,7 +1140,7 @@ export function AppShell({
                     title="Platform"
                     aria-label="Platform"
                   >
-                    <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                    <NavIcon label="Platform" />
                     <span className="nav-item-label">Platform</span>
                   </button>
                 </>
@@ -1130,7 +1155,7 @@ export function AppShell({
                 title="Customize dashboard"
                 aria-label="Customize dashboard"
               >
-                <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                <NavIcon label="Customize dashboard" />
                 <span className="nav-item-label">Customize dashboard</span>
               </button>
               <button
@@ -1141,7 +1166,7 @@ export function AppShell({
                 title="My account"
                 aria-label="My account"
               >
-                <span className="workspace-nav-symbol account-symbol" aria-hidden="true" />
+                <NavIcon label="My account" />
                 <span className="nav-item-label">My account</span>
               </button>
             </>
@@ -1172,12 +1197,6 @@ export function AppShell({
                   : isConversations
                   ? requestedView === "messages"
                   : false;
-
-                const symbolClass = isMaintenance
-                  ? "overview-symbol"
-                  : isBuildings || isSpaces || isBookings
-                  ? "spaces-symbol"
-                  : "information-symbol";
 
                 const label = section.title || section.label || (
                   isAnnouncements
@@ -1230,7 +1249,7 @@ export function AppShell({
                     title={label}
                     aria-label={label}
                   >
-                    <span className={`workspace-nav-symbol ${symbolClass}`} aria-hidden="true" />
+                    <NavIcon label={label} widget={widget} />
                     <span className="nav-item-label">{label}</span>
                     {isConversations && unreadMessages > 0 && (
                       <span className="nav-badge" aria-label={`${unreadMessages} unread`}>{unreadMessages}</span>
@@ -1247,7 +1266,7 @@ export function AppShell({
                 title="My request history"
                 aria-label="My request history"
               >
-                <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                <NavIcon label="My request history" />
                 <span className="nav-item-label">My request history</span>
               </button>
               {hqHere && (
@@ -1259,7 +1278,7 @@ export function AppShell({
                   title="Platform"
                   aria-label="Platform"
                 >
-                  <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                  <NavIcon label="Platform" />
                   <span className="nav-item-label">Platform</span>
                 </button>
               )}
@@ -1271,7 +1290,7 @@ export function AppShell({
                 title="Customize dashboard"
                 aria-label="Customize dashboard"
               >
-                <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                <NavIcon label="Customize dashboard" />
                 <span className="nav-item-label">Customize dashboard</span>
               </button>
               <button
@@ -1282,7 +1301,7 @@ export function AppShell({
                 title="My account"
                 aria-label="My account"
               >
-                <span className="workspace-nav-symbol account-symbol" aria-hidden="true" />
+                <NavIcon label="My account" />
                 <span className="nav-item-label">My account</span>
               </button>
             </>
@@ -1297,7 +1316,7 @@ export function AppShell({
                   title="Platform"
                   aria-label="Platform"
                 >
-                  <span className="workspace-nav-symbol platform-symbol" aria-hidden="true" />
+                  <NavIcon label="Platform" />
                   <span className="nav-item-label">Platform</span>
                 </button>
               )}
@@ -1309,7 +1328,7 @@ export function AppShell({
                 title="My account"
                 aria-label="My account"
               >
-                <span className="workspace-nav-symbol account-symbol" aria-hidden="true" />
+                <NavIcon label="My account" />
                 <span className="nav-item-label">My account</span>
               </button>
             </>

@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     smtp_from_email: str | None = None
     smtp_use_tls: bool = True
     resend_api_key: str | None = None
+    # Brevo sends over HTTPS, so it works on hosts that block SMTP (e.g. Render free).
+    brevo_api_key: str | None = None
     email_from: str | None = None
     frontend_url: str | None = None
     # When set (e.g. /app/frontend/dist in Docker), the API also serves the

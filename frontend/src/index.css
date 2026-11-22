@@ -9629,3 +9629,229 @@ textarea::placeholder {
 .plans-catalog small { color: var(--muted); }
 .platform-row.plans-row { grid-template-columns: minmax(10rem, 1.3fr) 1fr 1fr 1fr auto; }
 @media (max-width: 900px) { .platform-row.plans-row { grid-template-columns: 1fr 1fr; } }
+
+/* ---------------------------------------------------------------------------
+   Phones: a top bar with a "Menu" button; the full menu opens below it.
+   (Replaces the old squeezed icon row in the top-right corner.)
+--------------------------------------------------------------------------- */
+.mobile-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .workspace-app .workspace-sidebar,
+  .workspace-app .workspace-sidebar.is-collapsed {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0.55rem 0.9rem;
+    background: var(--surface, var(--background));
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    display: block;
+  }
+
+  .workspace-app .workspace-sidebar-header {
+    display: block;
+  }
+
+  .workspace-app .workspace-sidebar .sidebar-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .workspace-app .workspace-sidebar .sidebar-collapse-toggle {
+    display: none;
+  }
+
+  .workspace-app .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.6rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Closed: only the top bar shows. */
+  .workspace-app .workspace-sidebar .workspace-org-switch,
+  .workspace-app .workspace-sidebar .workspace-sidebar-nav-container,
+  .workspace-app .workspace-sidebar .workspace-sidebar-footer {
+    display: none !important;
+  }
+
+  /* Open: workspace picker, every page, and the sign-out row. */
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-org-switch {
+    display: grid !important;
+    position: static !important;
+    margin: 0.75rem 0 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-org-switch select {
+    max-width: 100%;
+  }
+
+  /* Directory rows: name above email, each detail on its own line. */
+  .platform-row > div,
+  .platform-audit-row > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .platform-row > div small,
+  .platform-row > div strong {
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-org-switch .org-switch-label {
+    display: block !important;
+    min-width: 0;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-org-switch .org-chevron {
+    display: inline-block !important;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-org-switch select {
+    width: 100%;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-sidebar-nav-container {
+    display: block !important;
+    position: static;
+    clear: both;
+    max-height: calc(100dvh - 9rem);
+    overflow-y: auto;
+    margin-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-nav {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-nav-label {
+    display: none !important;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-nav-category {
+    display: block !important;
+    margin-top: 0.6rem;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-nav button {
+    width: 100%;
+    min-height: 2.9rem;
+    justify-content: flex-start;
+    gap: 0.65rem;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    overflow: visible;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-nav button .nav-item-label {
+    display: inline !important;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-nav-symbol {
+    width: 0.9rem;
+    height: 0.9rem;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .sidebar-note {
+    display: none !important;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-sidebar-footer {
+    display: block !important;
+    border-top: 1px solid var(--border);
+    padding-top: 0.6rem;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-user {
+    display: grid !important;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-user-name {
+    display: block !important;
+  }
+}
+
+/* Sidebar icons: a soft rounded tile per page; the open page gets a solid tile. */
+.workspace-nav-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.5rem;
+  background: var(--surface-2);
+  color: var(--accent);
+  transition: background 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.workspace-nav-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.workspace-nav button:hover .workspace-nav-icon {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  transform: translateY(-1px);
+}
+
+.workspace-nav button.workspace-nav-active .workspace-nav-icon,
+.workspace-nav button[aria-current="page"] .workspace-nav-icon {
+  background: var(--accent-bg);
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(27, 77, 62, 0.25);
+}
+
+.workspace-nav button {
+  min-height: 2.6rem;
+}
+
+/* Collapsed sidebar: icons only, centred. */
+.workspace-sidebar.is-collapsed .workspace-nav-icon {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+
+@media (max-width: 640px) {
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-nav-icon {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .workspace-app .workspace-sidebar.mobile-nav-open .workspace-nav-icon svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-nav button:hover .workspace-nav-icon {
+    transform: none;
+  }
+}

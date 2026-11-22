@@ -1,4 +1,5 @@
 from email.message import EmailMessage
+from email.utils import parseaddr
 import logging
 import smtplib
 from typing import Any
@@ -193,16 +194,61 @@ def send_email_via_smtp(
         raise EmailDeliveryError(f"Failed to deliver email via SMTP: {type(exc).__name__}") from exc
 
 
+def send_email_via_brevo(
+    recipient_email: str,
+    subject: str,
+    text_content: str,
+    html_content: str | None = None,
+) -> str:
+    """Send an email with the Brevo HTTPS API (no SMTP port needed)."""
+    if not settings.brevo_api_key:
+        raise EmailDeliveryError("BREVO_API_KEY is not configured")
+    sender_name, sender_email = parseaddr(settings.effective_email_from)
+    if not sender_email or "@" not in sender_email:
+        raise EmailDeliveryError("EMAIL_FROM must contain the sender's email address")
+    payload: dict[str, Any] = {
+        "sender": {"name": sender_name or settings.app_title, "email": sender_email},
+        "to": [{"email": recipient_email}],
+        "subject": subject,
+        "textContent": text_content,
+    }
+    if html_content:
+        payload["htmlContent"] = html_content
+    try:
+        response = httpx.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={"api-key": settings.brevo_api_key, "accept": "application/json"},
+            json=payload,
+            timeout=10.0,
+        )
+    except httpx.RequestError as exc:
+        logger.error("Network error connecting to Brevo for %s: %s", recipient_email, type(exc).__name__)
+        raise EmailDeliveryError("Failed to deliver email due to a network connection error") from exc
+    if response.status_code >= 400:
+        logger.error("Brevo API error (HTTP %d) for %s: %s", response.status_code, recipient_email, response.text[:200])
+        raise EmailDeliveryError(f"Email provider rejected sending request (status {response.status_code})")
+    data = response.json() if response.text else {}
+    message_id = str(data.get("messageId", "brevo-delivered"))
+    logger.info("Email sent via Brevo to %s (id: %s)", recipient_email, message_id)
+    return message_id
+
+
+def _send_with(provider: str, recipient_email: str, subject: str, text_content: str, html_content: str | None) -> None:
+    if provider == "resend":
+        send_email_via_resend(recipient_email, subject, text_content, html_content)
+    elif provider == "brevo":
+        send_email_via_brevo(recipient_email, subject, text_content, html_content)
+    else:
+        send_email_via_smtp(recipient_email, subject, text_content, html_content)
+
+
 def send_password_reset_email(recipient_email: str, reset_url: str) -> bool:
     """Send a password reset email using the preferred transactional email provider."""
     subject, text_content, html_content = render_password_reset_email(reset_url)
 
-    if settings.resend_api_key:
-        send_email_via_resend(recipient_email, subject, text_content, html_content)
-        return True
-
-    if settings.smtp_host:
-        send_email_via_smtp(recipient_email, subject, text_content, html_content)
+    provider = email_provider()
+    if provider is not None:
+        _send_with(provider, recipient_email, subject, text_content, html_content)
         return True
 
     if settings.is_production:
@@ -309,9 +355,11 @@ def render_invitation_email(
 
 
 def email_provider() -> str | None:
-    """Which email service is set up in backend/.env: "resend", "smtp" or None."""
+    """Which email service is set up: "resend", "brevo", "smtp" or None."""
     if settings.resend_api_key:
         return "resend"
+    if settings.brevo_api_key:
+        return "brevo"
     if settings.smtp_host:
         return "smtp"
     return None
@@ -339,15 +387,12 @@ def deliver_invitation_email(
     provider = email_provider()
     if provider is None:
         logger.warning(
-            "Invitation email NOT sent to %s: no email service configured (set SMTP_HOST or RESEND_API_KEY in backend/.env)",
+            "Invitation email NOT sent to %s: no email service configured (set BREVO_API_KEY, RESEND_API_KEY or SMTP_HOST)",
             recipient_email,
         )
         return "NOT_CONFIGURED"
     try:
-        if provider == "resend":
-            send_email_via_resend(recipient_email, subject, text_content, html_content)
-        else:
-            send_email_via_smtp(recipient_email, subject, text_content, html_content)
+        _send_with(provider, recipient_email, subject, text_content, html_content)
     except Exception as exc:
         logger.error("Failed to deliver invitation email via %s to %s: %s", provider, recipient_email, exc)
         return "FAILED"

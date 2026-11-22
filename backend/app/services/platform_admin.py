@@ -499,8 +499,9 @@ def _email_status_text() -> str:
 
     provider = email_provider()
     if provider is None:
-        return "No email service is set up (SMTP_HOST or RESEND_API_KEY in backend/.env), so invitation and password emails are not sent."
-    return f"Emails are sent through {'Resend' if provider == 'resend' else 'SMTP (' + str(app_settings.smtp_host) + ')'}. Failures are written to the backend log."
+        return "No email service is set up (BREVO_API_KEY, RESEND_API_KEY or SMTP_HOST), so invitation and password emails are not sent."
+    label = {"resend": "Resend", "brevo": "Brevo"}.get(provider) or f"SMTP ({app_settings.smtp_host})"
+    return f"Emails are sent through {label}. Failures are written to the backend log."
 
 
 # ---------------------------------------------------------- organizations

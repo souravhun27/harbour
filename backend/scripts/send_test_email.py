@@ -32,7 +32,7 @@ def main() -> int:
         print("No email service is set up. Add the SMTP_... lines (see below) to backend/.env.")
         print(__doc__)
         return 1
-    print(f"Sending a test invitation email through {provider} ({settings.smtp_host or 'Resend'})…")
+    print(f"Sending a test invitation email through {provider} ({settings.smtp_host if provider == 'smtp' else provider})…")
     result = deliver_invitation_email(
         sys.argv[1], "Harbour test", "RESIDENT", f"{settings.public_app_base_url}/invite/this-is-only-a-test", "Harbour"
     )
