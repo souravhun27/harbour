@@ -132,7 +132,7 @@ export function AssistantWidget({
               </h2>
               <p>
                 {organizationName}
-                {info && !info.ai_enabled ? " · help guide" : ""}
+                {info ? (info.ai_enabled ? ` · AI by ${info.provider ?? "AI"}` : " · help guide") : ""}
               </p>
             </div>
             <button type="button" className="assistant-close" onClick={() => setOpen(false)} aria-label="Close assistant">

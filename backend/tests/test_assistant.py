@@ -31,7 +31,9 @@ def session_factory(tmp_path) -> Iterator[sessionmaker[Session]]:
 @pytest.fixture
 def client(session_factory, monkeypatch) -> Iterator[TestClient]:
     monkeypatch.setattr(settings, "jwt_secret_key", SECRET)
-    monkeypatch.setattr(settings, "anthropic_api_key", None)
+    for key in ("anthropic_api_key", "gemini_api_key", "groq_api_key", "assistant_provider", "assistant_model"):
+        monkeypatch.setattr(settings, key, None)
+    assistant_service._discovered_models.clear()
 
     def override_get_db() -> Iterator[Session]:
         database = session_factory()
@@ -169,7 +171,7 @@ def test_ai_mode_sends_only_permitted_facts(client, world, monkeypatch):
     ).json()
     assert body == {"answer": "Open Spaces and tap Report an issue.", "mode": "ai", "suggestions": []}
     sent = sink[0]
-    assert sent["model"] == settings.assistant_model
+    assert sent["model"] == "claude-opus-5-5"
     assert sent["fallbacks"] == "default"
     prompt = sent["messages"][-1]["content"]
     assert "Kitchen tap leaking" in prompt
@@ -189,3 +191,114 @@ def test_ai_refusal_falls_back_to_guide(client, world, monkeypatch):
 def test_match_guide_prefers_specific_entries():
     entries = assistant_service.match_guide("invite link not working", MembershipRole.OWNER)
     assert entries[0].key == "invite-broken"
+
+
+class _FakeResponse:
+    def __init__(self, status_code, data):
+        self.status_code, self._data = status_code, data
+        self.text = str(data)
+
+    def json(self):
+        return self._data
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            import httpx
+
+            raise httpx.HTTPStatusError("error", request=None, response=None)  # type: ignore[arg-type]
+
+
+def _chat(text):
+    return _FakeResponse(200, {"choices": [{"message": {"content": text}, "finish_reason": "stop"}]})
+
+
+def test_info_reports_free_provider(client, world, monkeypatch):
+    monkeypatch.setattr(settings, "groq_api_key", "gsk-test")
+    body = client.get(f"/api/v1/organizations/{world['org']}/assistant", headers=bearer(world["resident"])).json()
+    assert body["ai_enabled"] is True
+    assert body["provider"] == "Groq"
+
+
+def test_gemini_is_preferred_and_gets_only_permitted_facts(client, world, monkeypatch):
+    import httpx
+
+    calls: list[dict] = []
+
+    def fake_post(url, headers, json, timeout):
+        calls.append({"url": url, "headers": headers, "json": json})
+        return _chat("Room issues kholiye aur form bhariye.")
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr(settings, "gemini_api_key", "gemini-test")
+    monkeypatch.setattr(settings, "groq_api_key", "groq-test")
+    monkeypatch.setattr(settings, "anthropic_api_key", "claude-test")
+    body = ask(client, world, "resident", "mera nal kab theek hoga?").json()
+    assert body["mode"] == "ai"
+    assert body["answer"] == "Room issues kholiye aur form bhariye."
+    sent = calls[0]
+    assert sent["url"] == "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    assert sent["headers"]["Authorization"] == "Bearer gemini-test"
+    assert sent["json"]["model"] == "gemini-flash-latest"
+    assert sent["json"]["messages"][0]["role"] == "system"
+    prompt = sent["json"]["messages"][-1]["content"]
+    assert "Kitchen tap leaking" in prompt
+    assert "Neighbour private issue" not in prompt
+
+
+def test_retired_model_is_replaced_by_a_live_one(client, world, monkeypatch):
+    import httpx
+
+    models_seen: list[str] = []
+
+    def fake_post(url, headers, json, timeout):
+        models_seen.append(json["model"])
+        if json["model"] == "llama-3.3-70b-versatile":
+            return _FakeResponse(404, {"error": {"message": "The model does not exist"}})
+        return _chat("Use Bookings in the menu.")
+
+    def fake_get(url, headers, timeout):
+        assert url == "https://api.groq.com/openai/v1/models"
+        return _FakeResponse(200, {"data": [
+            {"id": "whisper-large-v3"}, {"id": "llama-guard-4"}, {"id": "qwen3-32b"}, {"id": "llama-4-scout"},
+        ]})
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    monkeypatch.setattr(httpx, "get", fake_get)
+    monkeypatch.setattr(settings, "groq_api_key", "groq-test")
+    body = ask(client, world, "resident", "How do I book the gym?").json()
+    assert body["answer"] == "Use Bookings in the menu."
+    assert models_seen == ["llama-3.3-70b-versatile", "llama-4-scout"]
+    # Remembered for the next question.
+    ask(client, world, "resident", "And the clubhouse?")
+    assert models_seen[-1] == "llama-4-scout"
+
+
+def test_free_tier_limit_falls_back_to_guide(client, world, monkeypatch):
+    import httpx
+
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: _FakeResponse(429, {"error": "quota"}))
+    monkeypatch.setattr(settings, "gemini_api_key", "gemini-test")
+    body = ask(client, world, "resident", "How do I book the clubhouse?").json()
+    assert body["mode"] == "guide"
+    assert "bookable" in body["answer"]
+
+
+def test_network_error_falls_back_to_guide(client, world, monkeypatch):
+    import httpx
+
+    def boom(*args, **kwargs):
+        raise httpx.ConnectError("offline")
+
+    monkeypatch.setattr(httpx, "post", boom)
+    monkeypatch.setattr(settings, "groq_api_key", "groq-test")
+    assert ask(client, world, "resident", "How do I book the clubhouse?").json()["mode"] == "guide"
+
+
+def test_provider_can_be_forced(monkeypatch):
+    monkeypatch.setattr(settings, "gemini_api_key", "g")
+    monkeypatch.setattr(settings, "groq_api_key", "q")
+    monkeypatch.setattr(settings, "anthropic_api_key", None)
+    monkeypatch.setattr(settings, "assistant_provider", "groq")
+    assert assistant_service.active_provider().name == "groq"
+    monkeypatch.setattr(settings, "assistant_provider", None)
+    assert assistant_service.active_provider().name == "gemini"
