@@ -18,11 +18,17 @@ import { JoinPage, TrackPage, WorkspaceDoorPage, WorkspaceLoginPage } from "./pa
 
 export type Navigate = (path: string, replace?: boolean) => void;
 
+function currentLocation(): string {
+  return window.location.pathname + window.location.search;
+}
+
 function usePathname(): [string, Navigate] {
-  const [pathname, setPathname] = useState(() => window.location.pathname);
+  // Track the query too: pages such as /app/org-admin?section=… change only
+  // the query, and must still re-render when it does.
+  const [location, setLocation] = useState(currentLocation);
 
   useEffect(() => {
-    const updatePath = () => setPathname(window.location.pathname);
+    const updatePath = () => setLocation(currentLocation());
     window.addEventListener("popstate", updatePath);
     return () => window.removeEventListener("popstate", updatePath);
   }, []);
@@ -33,10 +39,11 @@ function usePathname(): [string, Navigate] {
     } else {
       window.history.pushState({}, "", path);
     }
-    setPathname(window.location.pathname);
+    setLocation(currentLocation());
     window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
+  const pathname = location.split("?")[0] ?? "/";
   return [pathname, navigate];
 }
 

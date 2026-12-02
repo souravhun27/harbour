@@ -43,7 +43,7 @@ import { RoomOnCallPage } from "../pages/RoomOnCallPage";
 import { Brand } from "./Brand";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { OrganizationAdminCenter } from "../pages/OrganizationAdminCenter";
-import type { AdminSection } from "../pages/OrganizationAdminCenter";
+import { adminSectionLabel, type AdminSection } from "../pages/OrganizationAdminCenter";
 import type {
   DashboardSection,
   EffectiveDashboard,
@@ -682,7 +682,7 @@ export function AppShell({
     : showPlatform
       ? "Platform administration"
       : isOrgAdminView
-        ? "Organization Control Centre"
+        ? `Control Centre / ${adminSectionLabel(orgAdminSection)}`
       : requestedView === "analytics"
         ? activeMembership?.role === "MANAGER" ? "Operations Analytics" : activeMembership?.role === "STAFF" ? "My Work Summary" : "My Request History"
       : requestedView === "spaces"
@@ -890,11 +890,11 @@ export function AppShell({
                 className={isOrgAdminView && orgAdminSection === "repair-history" ? "workspace-nav-active" : ""}
                 aria-current={isOrgAdminView && orgAdminSection === "repair-history" ? "page" : undefined}
                 onClick={() => navigate("/app/org-admin?section=repair-history")}
-                title="Repair History & Timestamps"
-                aria-label="Repair History & Timestamps"
+                title="Repair History"
+                aria-label="Repair History"
               >
-                <NavIcon label="Repair History & Timestamps" />
-                <span className="nav-item-label">Repair History & Timestamps</span>
+                <NavIcon label="Repair History" />
+                <span className="nav-item-label">Repair History</span>
               </button>
               <button
                 type="button"
