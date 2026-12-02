@@ -68,25 +68,48 @@ export type AdminSection =
   | "teams"
   | "owner";
 
-const SECTIONS: { id: AdminSection; label: string; icon: any }[] = [
-  { id: "overview", label: "1. Overview", icon: Shield },
-  { id: "people", label: "2. People & Access", icon: Users },
-  { id: "admins", label: "3. Owner & Co-admins", icon: Shield },
-  { id: "positions", label: "Positions & Template", icon: Users },
-  { id: "teams", label: "Teams & Routing", icon: Wrench },
-  { id: "managers", label: "4. Manager Oversight", icon: Users },
-  { id: "staff", label: "5. Staff Monitoring", icon: Wrench },
-  { id: "buildings", label: "6. Buildings & Spaces", icon: Building2 },
-  { id: "complaints", label: "7. Maintenance & Complaints", icon: Wrench },
-  { id: "repair-history", label: "8. Repair History & Timestamps", icon: Clock },
-  { id: "bookings", label: "9. Bookings & Resources", icon: Calendar },
-  { id: "announcements", label: "10. Communication", icon: FileText },
-  { id: "reports", label: "11. Reports & Analytics", icon: Download },
-  { id: "activity", label: "12. Organization Activity", icon: Clock },
-  { id: "settings", label: "13. Organization Settings", icon: Shield },
-  { id: "support", label: "14. Support Access", icon: Shield },
-  { id: "owner", label: "Owner Area", icon: Shield },
+const SECTIONS: { id: AdminSection; label: string; description: string; icon: any }[] = [
+  { id: "overview", label: "Overview", description: "Everything happening in your workspace at a glance.", icon: Shield },
+  { id: "people", label: "People & Access", description: "Who is in the workspace, their roles and whether they can sign in.", icon: Users },
+  { id: "admins", label: "Owner & Co-admins", description: "The people who run this workspace with you.", icon: Shield },
+  { id: "positions", label: "Positions & Template", description: "Job titles people hold and what each one can do.", icon: Users },
+  { id: "teams", label: "Teams & Routing", description: "Choose which team handles which kind of complaint.", icon: Wrench },
+  { id: "managers", label: "Manager Oversight", description: "How each manager's area is doing.", icon: Users },
+  { id: "staff", label: "Staff Monitoring", description: "Workload and progress of your maintenance staff.", icon: Wrench },
+  { id: "buildings", label: "Buildings & Spaces", description: "Towers, floors, flats and common areas.", icon: Building2 },
+  { id: "complaints", label: "Maintenance & Complaints", description: "Every open and closed request across the workspace.", icon: Wrench },
+  { id: "repair-history", label: "Repair History", description: "Completed repairs with their timestamps.", icon: Clock },
+  { id: "bookings", label: "Bookings & Resources", description: "Bookings of shared spaces and their status.", icon: Calendar },
+  { id: "announcements", label: "Communication", description: "Announcements and notices sent to residents.", icon: FileText },
+  { id: "reports", label: "Reports & Analytics", description: "Trends and numbers you can export and share.", icon: Download },
+  { id: "activity", label: "Organization Activity", description: "A full log of important actions in the workspace.", icon: Clock },
+  { id: "settings", label: "Organization Settings", description: "Name, timezone and workspace preferences.", icon: Shield },
+  { id: "support", label: "Support Access", description: "Let Harbour support look at your workspace when you need help.", icon: Shield },
+  { id: "owner", label: "Owner Area", description: "Ownership, backup owner, export and deletion. Only you can see this.", icon: Shield },
 ];
+
+/** "INVITATION_CREATED" → "Invitation created". */
+function humanize(code: string | null | undefined): string {
+  if (!code) return "";
+  const words = code.replace(/^ORGANIZATION_/, "").toLowerCase().split("_").filter(Boolean);
+  const text = words.join(" ").replace(/\bqr\b/g, "QR").replace(/\bhq\b/g, "HQ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Plain-English line for an audit entry instead of raw codes. */
+function activityText(item: { action?: string; entity_type?: string; entity_id?: string | number | null; summary?: string }) {
+  const action = item.action ?? item.summary?.split(" ")[0] ?? "";
+  const thing = humanize(item.entity_type);
+  return {
+    title: humanize(action) || item.summary || "Activity",
+    detail: thing ? `${thing}${item.entity_id ? ` #${item.entity_id}` : ""}` : "",
+  };
+}
+
+/** Sidebar and breadcrumb label for a Control Centre section. */
+export function adminSectionLabel(section: string): string {
+  return SECTIONS.find((item) => item.id === section)?.label ?? "Overview";
+}
 
 function formatDuration(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined) return "—";
@@ -135,7 +158,17 @@ export function OrganizationAdminCenter({
 }) {
   const { getAccessToken } = useAuth();
   const sessionToken = getAccessToken();
-  const [activeSection, setActiveSection] = useState<AdminSection>(initialSection);
+  // The sidebar (the page address) is the only navigation: no second tab menu.
+  const activeSection: AdminSection = SECTIONS.some((item) => item.id === initialSection) ? initialSection : "overview";
+  const goToSection = useCallback(
+    (section: AdminSection) => {
+      const params = new URLSearchParams(window.location.search);
+      params.set("section", section);
+      navigate(`${window.location.pathname}?${params.toString()}`);
+    },
+    [navigate],
+  );
+  const sectionInfo = SECTIONS.find((item) => item.id === activeSection) ?? SECTIONS[0]!;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -489,54 +522,34 @@ export function OrganizationAdminCenter({
 
   return (
     <div className="platform-stack" style={{ gap: "1.5rem" }}>
-      {/* Top Header Card */}
-      <section className="phase-nine-panel" aria-label="Organization Control Centre header">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "1rem" }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "0.25rem" }}>
-              <h1 style={{ margin: 0, fontSize: "1.65rem", fontFamily: "Georgia, serif" }}>{org.name}</h1>
-              <span className={`status-pill ${org.is_active ? "is-open" : "is-paused"}`}>
-                {org.is_active ? "Active" : "Suspended"}
-              </span>
-              <span style={{ fontSize: "0.85rem", padding: "0.2rem 0.6rem", background: "var(--surface-3)", borderRadius: "4px", color: "var(--text)", fontWeight: 600 }}>
-                {isOwner ? "OWNER" : "CO-ADMIN"}
-              </span>
+      {/* Slim header for the current section; the sidebar is the menu. */}
+      <header className="cc-header" aria-label="Section header">
+        <div className="cc-header-text">
+          <p className="cc-eyebrow">
+            {org.name}
+            <span aria-hidden="true"> · </span>
+            {isOwner ? "Owner" : "Co-admin"}
+            {!org.is_active && <span className="status-pill is-paused">Suspended</span>}
+          </p>
+          <h1 className="cc-title">{sectionInfo.label}</h1>
+          <p className="cc-subtitle">{sectionInfo.description}</p>
+        </div>
+        {(activeSection === "overview" || activeSection === "reports") && (
+          <details className="cc-export">
+            <summary className="button button-quiet">
+              <Download size={14} aria-hidden="true" /> Export
+            </summary>
+            <div className="cc-export-menu" role="menu">
+              <button type="button" role="menuitem" onClick={() => handleExport("csv")}>
+                Spreadsheet (CSV)
+              </button>
+              <button type="button" role="menuitem" onClick={() => handleExport("json")}>
+                Data file (JSON)
+              </button>
             </div>
-            <p style={{ margin: 0, color: "var(--text-2)", fontSize: "0.95rem" }}>
-              Organization Control Centre · Complete oversight of people, buildings, maintenance issues, repair metrics and operations.
-            </p>
-          </div>
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <button type="button" className="button button-quiet" onClick={() => handleExport("csv")} title="Download full operational report as CSV">
-              <Download size={14} aria-hidden="true" /> CSV Report
-            </button>
-            <button type="button" className="button button-quiet" onClick={() => handleExport("json")} title="Download full operational report as JSON">
-              <Download size={14} aria-hidden="true" /> JSON Report
-            </button>
-          </div>
-        </div>
-
-        {/* 13 Navigation Tabs */}
-        <div
-          className="phase-nine-tabs"
-          role="tablist"
-          style={{ overflowX: "auto", display: "flex", flexWrap: "nowrap", gap: "0.35rem", marginTop: "1.5rem", borderBottom: "1px solid var(--warm-border)" }}
-        >
-          {SECTIONS.filter((sec) => sec.id !== "owner" || isOwner).map((sec) => (
-            <button
-              key={sec.id}
-              role="tab"
-              type="button"
-              className={`phase-nine-tab ${activeSection === sec.id ? "is-active" : ""}`}
-              aria-selected={activeSection === sec.id}
-              onClick={() => setActiveSection(sec.id)}
-              style={{ whiteSpace: "nowrap", padding: "0.6rem 0.85rem", fontSize: "0.875rem" }}
-            >
-              {sec.label}
-            </button>
-          ))}
-        </div>
-      </section>
+          </details>
+        )}
+      </header>
 
       {/* SECTION 1: OVERVIEW */}
       {activeSection === "overview" && (
@@ -665,7 +678,7 @@ export function OrganizationAdminCenter({
                 <h2>Recent Organization Activity</h2>
                 <p>Audited actions recorded within {org.name}.</p>
               </div>
-              <button type="button" className="phase-nine-text-button" onClick={() => setActiveSection("activity")}>
+              <button type="button" className="phase-nine-text-button" onClick={() => goToSection("activity")}>
                 View full activity log →
               </button>
             </div>
@@ -676,8 +689,10 @@ export function OrganizationAdminCenter({
                 {recentActivity.slice(0, 6).map((item) => (
                   <li key={item.id} className="platform-row">
                     <div>
-                      <strong>{item.summary}</strong>
-                      <small>{item.entity_type} · by {item.actor_name || "System"}</small>
+                      <strong>{activityText(item).title}</strong>
+                      <small>
+                        {[activityText(item).detail, `by ${item.actor_name || "System"}`].filter(Boolean).join(" · ")}
+                      </small>
                     </div>
                     <div>
                       <small>{formatDate(item.created_at)}</small>
@@ -1653,9 +1668,9 @@ export function OrganizationAdminCenter({
               {activity.map((entry) => (
                 <li key={entry.id} className="platform-row">
                   <div>
-                    <strong>{entry.summary}</strong>
+                    <strong>{activityText(entry).title}</strong>
                     <small>
-                      {entry.entity_type} · Action: {entry.action} · Actor: {entry.actor_name || "System"}
+                      {[activityText(entry).detail, `by ${entry.actor_name || "System"}`].filter(Boolean).join(" · ")}
                     </small>
                   </div>
                   <div>

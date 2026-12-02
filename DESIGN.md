@@ -45,7 +45,7 @@ The direction is informed by the restraint and product storytelling of Linear’
 
 ## Known constraints
 
-- Typography uses system fallbacks; no local font files are bundled.
+- Typography: Inter (UI), Newsreader (display serif) and DM Mono (labels) load from Google Fonts, with system fallbacks if they are unavailable.
 - The login token remains accessible to same-origin JavaScript. It is held in `sessionStorage` for the current tab, not protected from an XSS event.
 - The backend logout endpoint does not revoke its stateless JWT. This UI discards the saved token on sign-out.
 - The API smoke script is intentionally restricted to an HTTP loopback host and creates a persistent development organization/account; it does not delete test records.
