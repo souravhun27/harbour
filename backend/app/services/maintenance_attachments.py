@@ -27,6 +27,8 @@ from app.services import maintenance
 from app.services.private_storage import (
     StorageError,
     ensure_private_parent,
+    keep_database_copy,
+    readable_path,
     remove_private_file,
     storage_path,
 )
@@ -198,6 +200,7 @@ def _store_upload(
         if os.name != "nt":
             target.chmod(0o600)
             target.parent.chmod(0o700)
+        keep_database_copy(storage_key)
         return size, detected, digest.hexdigest()
     except (AttachmentInvalid, AttachmentTooLarge):
         if created:
@@ -378,7 +381,7 @@ def get_attachment(
         raise AttachmentNotFound
     _request_for_user(database, organization_id, metadata.resource_id, user)
     try:
-        path = storage_path(metadata.storage_key)
+        path = readable_path(metadata.storage_key)
     except StorageError as exc:
         raise AttachmentNotFound from exc
     if not path.is_file():

@@ -438,3 +438,62 @@ def send_invitation_email(
 ) -> bool:
     """Compatibility wrapper: True unless a configured provider failed."""
     return not deliver_invitation_email(recipient_email, org_name, role, invite_url, invited_by_name).startswith("FAILED")
+
+
+# ---------------------------------------------------------------- update emails
+# Short "your request changed" emails. They are queued on the database session
+# and sent in the background only after the change is committed, so a slow or
+# failing email service never slows down or breaks the action itself.
+
+
+def render_update_email(heading: str, detail: str, link: str) -> tuple[str, str, str]:
+    from html import escape
+
+    app_title = settings.app_title.replace(" API", "")
+    subject = f"[{app_title}] {heading}"
+    text = f"{heading}\n\n{detail}\n\nOpen Harbour: {link}\n\n—\n{app_title}\nSpaces, running smoothly.\n"
+    html = f"""<!DOCTYPE html>
+<html lang="en"><body style="margin:0;padding:24px 0;background:#f7f6f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#173436;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr><td align="center" style="padding:16px 12px;">
+<table role="presentation" width="100%" style="max-width:520px;background:#fffefa;border:1px solid #dfdfd6;border-radius:12px;" cellspacing="0" cellpadding="0" border="0">
+<tr><td style="padding:28px 32px;">
+<p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#586968;">{escape(app_title)}</p>
+<h1 style="margin:0 0 12px;font-size:20px;line-height:1.3;">{escape(heading)}</h1>
+<p style="margin:0 0 22px;font-size:15px;line-height:1.6;color:#264548;">{escape(detail)}</p>
+<a href="{escape(link)}" style="display:inline-block;padding:11px 22px;border-radius:8px;background:#245e57;color:#fff;text-decoration:none;font-weight:600;font-size:14px;">Open Harbour</a>
+</td></tr></table></td></tr></table></body></html>"""
+    return subject, text, html
+
+
+def queue_update_email(database: Any, recipient_email: str | None, heading: str, detail: str, path: str) -> None:
+    """Send an update email after the current transaction commits (if email is set up)."""
+    if not recipient_email or email_provider() is None:
+        return
+    import threading
+
+    from sqlalchemy import event
+
+    link = f"{settings.effective_frontend_url}{path}"
+    subject, text, html = render_update_email(heading, detail, link)
+
+    def deliver() -> None:
+        try:
+            _send_with(email_provider() or "", recipient_email, subject, text, html)
+            logger.info("Update email sent to %s: %s", recipient_email, heading)
+        except Exception as exc:  # an email problem must never surface to the user
+            logger.warning("Update email to %s failed: %s", recipient_email, exc)
+
+    def after_commit(_session: Any) -> None:
+        if event.contains(database, "after_soft_rollback", after_rollback):
+            event.remove(database, "after_soft_rollback", after_rollback)
+        threading.Thread(target=deliver, name="harbour-update-email", daemon=True).start()
+
+    def after_rollback(_session: Any, _previous_transaction: Any = None) -> None:
+        # The change was undone: forget the email so a later commit can't send it.
+        if event.contains(database, "after_commit", after_commit):
+            event.remove(database, "after_commit", after_commit)
+
+    # Make sure a transaction is open so a rollback is always seen.
+    database.connection()
+    event.listen(database, "after_commit", after_commit, once=True)
+    event.listen(database, "after_soft_rollback", after_rollback, once=True)

@@ -29,8 +29,8 @@ from app.db.models import (
 )
 from app.services.private_storage import (
     StorageError,
+    readable_path,
     remove_private_file,
-    storage_path,
     write_private_file,
 )
 
@@ -425,7 +425,7 @@ def get_qr_image(
     if not _target_in_scope(database, _manager_scope(database, organization_id, user), organization_id, reference.target_type, reference.target_id):
         raise QRNotFound
     try:
-        image_path = storage_path(reference.image_storage_key)
+        image_path = readable_path(reference.image_storage_key)
     except StorageError as exc:
         raise QRNotFound from exc
     if not image_path.is_file():

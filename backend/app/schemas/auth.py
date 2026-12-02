@@ -131,3 +131,8 @@ class ResetPasswordRequest(StrictRequest):
 
 class GenericMessageResponse(BaseModel):
     message: str
+
+
+class ChangePasswordRequest(StrictRequest):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)

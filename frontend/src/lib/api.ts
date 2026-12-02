@@ -2714,6 +2714,7 @@ export interface AssistantInfo {
   ai_enabled: boolean;
   provider?: string | null;
   starters: string[];
+  page?: { title: string; tip: string } | null;
 }
 
 export interface AssistantTurn {
@@ -2725,10 +2726,16 @@ export interface AssistantReply {
   answer: string;
   mode: "ai" | "guide";
   suggestions: { title: string; link: string }[];
+  /** Numbered steps; text between ** ** is a menu, page or button name. */
+  steps?: string[];
+  title?: string | null;
+  link?: string | null;
+  note?: string | null;
 }
 
-export function getAssistantInfo(organizationId: number, token: string, signal?: AbortSignal) {
-  return request<AssistantInfo>(`/organizations/${organizationId}/assistant`, { token, signal });
+export function getAssistantInfo(organizationId: number, token: string, signal?: AbortSignal, page?: string) {
+  const query = page ? `?page=${encodeURIComponent(page)}` : "";
+  return request<AssistantInfo>(`/organizations/${organizationId}/assistant${query}`, { token, signal });
 }
 
 export function askAssistant(
@@ -2736,10 +2743,20 @@ export function askAssistant(
   question: string,
   history: AssistantTurn[],
   token: string,
+  page?: string,
 ) {
   return request<AssistantReply>(`/organizations/${organizationId}/assistant`, {
     method: "POST",
     token,
-    body: { question, history: history.slice(-12) },
+    body: { question, history: history.slice(-12), page: page ?? null },
+  });
+}
+
+
+export function changePassword(token: string, currentPassword: string, newPassword: string): Promise<LoginResponse> {
+  return request<LoginResponse>(`/auth/change-password`, {
+    method: "POST",
+    token,
+    body: { current_password: currentPassword, new_password: newPassword },
   });
 }

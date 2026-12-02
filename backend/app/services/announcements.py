@@ -143,6 +143,14 @@ def _add_notification(
     )
 
 
+def _email_user(database: Session, user_id: int, heading: str, detail: str, path: str) -> None:
+    from app.services.email import queue_update_email
+
+    user = database.get(User, user_id)
+    if user is not None and user.is_active:
+        queue_update_email(database, user.email, heading, detail, path)
+
+
 def _notify_announcement_recipients(
     database: Session, announcement: Announcement
 ) -> None:
@@ -510,6 +518,13 @@ def notify_maintenance_assignment(
         resource_type="MAINTENANCE_REQUEST",
         resource_id=request.id,
     )
+    _email_user(
+        database,
+        recipient_user_id,
+        "New job assigned to you" if not reassigned else "A job was reassigned to you",
+        f"\u201c{request.title}\u201d is now in your Assigned work.",
+        "/app/staff",
+    )
 
 
 def notify_maintenance_status(
@@ -534,6 +549,20 @@ def notify_maintenance_status(
         event_key=f"maintenance-status:{transition_id}:{request.created_by}",
         resource_type="MAINTENANCE_REQUEST",
         resource_id=request.id,
+    )
+    status_text = {
+        "ASSIGNED": "has been assigned to a technician",
+        "IN_PROGRESS": "is being worked on now",
+        "ON_HOLD": "is on hold for the moment",
+        "COMPLETED": "has been completed",
+        "CANCELLED": "was cancelled",
+    }.get(request.status.value, f"is now {request.status.value.replace('_', ' ').lower()}")
+    _email_user(
+        database,
+        request.created_by,
+        f"Your request {status_text}",
+        f"\u201c{request.title}\u201d {status_text}. Open Room issues to see the full timeline.",
+        "/app/resident",
     )
 
 

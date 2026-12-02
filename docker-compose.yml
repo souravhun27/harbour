@@ -16,7 +16,7 @@ services:
       - FRONTEND_ORIGINS=${FRONTEND_ORIGINS:-https://harbour.yourdomain.com}
       - DATABASE_URL=${DATABASE_URL:-sqlite:////app/storage/harbour.db}
       - JWT_SECRET_KEY=${JWT_SECRET_KEY}
-      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      - ACCESS_TOKEN_EXPIRE_MINUTES=${ACCESS_TOKEN_EXPIRE_MINUTES:-480}
       - PASSWORD_RESET_EXPIRE_MINUTES=${PASSWORD_RESET_EXPIRE_MINUTES:-30}
       - PUBLIC_APP_BASE_URL=${PUBLIC_APP_BASE_URL:-https://harbour.yourdomain.com}
       - STORAGE_DIR=/app/storage

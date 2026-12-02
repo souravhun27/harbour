@@ -76,7 +76,7 @@ def add_membership(
 
 
 def test_models_import_and_sqlite_foreign_keys_are_enabled(engine) -> None:
-    assert len(Base.metadata.tables) == 44  # v2: support access (2), membership_scopes, teams (3), join codes + requests
+    assert len(Base.metadata.tables) == 45  # v2: support access (2), membership_scopes, teams (3), join codes + requests; stored_files
     with engine.connect() as connection:
         assert connection.scalar(text("PRAGMA foreign_keys")) == 1
     with engine.connect() as connection:

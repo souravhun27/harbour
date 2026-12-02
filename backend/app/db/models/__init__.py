@@ -20,6 +20,7 @@ from app.db.models.block import Block
 from app.db.models.booking import RoomBooking, RoomBookingStatusHistory
 from app.db.models.building import Building
 from app.db.models.file_metadata import FileMetadata
+from app.db.models.stored_file import StoredFile
 from app.db.models.floor import Floor
 from app.db.models.experience import (
     Conversation,
@@ -88,6 +89,7 @@ __all__ = [
     "UserDashboardPreference",
     "BookingStatus",
     "FileMetadata",
+    "StoredFile",
     "MaintenanceAssignment",
     "MaintenanceIssue",
     "MaintenanceRequest",

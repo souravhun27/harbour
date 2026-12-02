@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { ThemeProvider } from "./theme/ThemeContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { AppShell } from "./components/AppShell";
 import { LandingPage } from "./pages/LandingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -11,10 +10,14 @@ import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { QRScanPage } from "./pages/QRScanPage";
 import { InvitePage } from "./pages/InvitePage";
-import { HqApp } from "./pages/HqApp";
 import { WORKSPACE_KEY, safeReturnTo } from "./lib/doors";
 import { JoinPage, TrackPage, WorkspaceDoorPage, WorkspaceLoginPage } from "./pages/PublicDoors";
 
+
+// The signed-in workspace and Harbour HQ load only after sign-in, so the
+// landing and sign-in pages open quickly.
+const AppShell = lazy(() => import("./components/AppShell").then((m) => ({ default: m.AppShell })));
+const HqApp = lazy(() => import("./pages/HqApp").then((m) => ({ default: m.HqApp })));
 
 export type Navigate = (path: string, replace?: boolean) => void;
 
@@ -82,7 +85,11 @@ function AppRoutes() {
 
   // v2 doors. Harbour HQ has its own door and its own session.
   if (pathname === "/hq" || pathname.startsWith("/hq/")) {
-    return <HqApp pathname={pathname} navigate={navigate} />;
+    return (
+      <Suspense fallback={<PageState title="Opening Harbour HQ" detail="Loading…" />}>
+        <HqApp pathname={pathname} navigate={navigate} />
+      </Suspense>
+    );
   }
   if (pathname === "/work") return <WorkspaceDoorPage navigate={navigate} />;
   if (workspaceSlug && status !== "authenticated") {
@@ -119,7 +126,11 @@ function AppRoutes() {
       return <PageState title="Taking you to sign in" detail="Your workspace is protected." />;
     }
     if (user) {
-      return <AppShell user={user} pathname={pathname} navigate={navigate} />;
+      return (
+        <Suspense fallback={<PageState title="Opening your workspace" detail="Loading…" />}>
+          <AppShell user={user} pathname={pathname} navigate={navigate} />
+        </Suspense>
+      );
     }
   }
 

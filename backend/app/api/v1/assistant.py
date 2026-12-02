@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -24,6 +24,8 @@ class AssistantTurn(BaseModel):
 class AssistantQuestion(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     history: list[AssistantTurn] = Field(default_factory=list, max_length=12)
+    # The page the person is looking at, so help can be about "here".
+    page: str | None = Field(default=None, max_length=300)
 
 
 class AssistantSuggestion(BaseModel):
@@ -35,12 +37,22 @@ class AssistantReply(BaseModel):
     answer: str
     mode: Literal["ai", "guide"]
     suggestions: list[AssistantSuggestion]
+    steps: list[str] = []
+    title: str | None = None
+    link: str | None = None
+    note: str | None = None
+
+
+class PageIntro(BaseModel):
+    title: str
+    tip: str
 
 
 class AssistantInfo(BaseModel):
     ai_enabled: bool
     provider: str | None = None
     starters: list[str]
+    page: PageIntro | None = None
 
 
 def _not_member() -> HTTPException:
@@ -50,6 +62,7 @@ def _not_member() -> HTTPException:
 @router.get("/{organization_id}/assistant", response_model=AssistantInfo)
 def assistant_info(
     organization_id: int,
+    page: str | None = Query(default=None, max_length=300),
     current_user: User = Depends(get_current_user),
     database: Session = Depends(get_db),
 ) -> AssistantInfo:
@@ -61,7 +74,8 @@ def assistant_info(
     return AssistantInfo(
         ai_enabled=provider is not None,
         provider=provider.label if provider else None,
-        starters=service.starter_questions(context.role),
+        starters=service.starter_questions(context.role, page),
+        page=service.page_intro(context.role, page),
     )
 
 
@@ -83,6 +97,7 @@ def ask_assistant(
             current_user,
             payload.question.strip(),
             [turn.model_dump() for turn in payload.history],
+            payload.page,
         )
     except service.AssistantNotMember:
         raise _not_member() from None
@@ -90,4 +105,8 @@ def ask_assistant(
         answer=reply.answer,
         mode=reply.mode,  # type: ignore[arg-type]
         suggestions=[AssistantSuggestion(**s) for s in reply.suggestions],
+        steps=reply.steps,
+        title=reply.title,
+        link=reply.link,
+        note=reply.note,
     )
