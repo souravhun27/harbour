@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
+import { DashboardSettingsPage } from "./DashboardSettingsPage";
 import type { Navigate } from "../App";
 import {
   ApiError,
@@ -793,6 +794,13 @@ function OrganizationDetail({ organizationId, navigate }: { organizationId: numb
             </dl>
             {notice && <p className="platform-notice" role="status">{notice}</p>}
             <div className="phase-nine-form-actions">
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={() => navigate(`/hq/organizations/${organizationId}/dashboards`)}
+              >
+                Edit dashboards
+              </button>
               {data.is_active ? (
                 <button type="button" className="button button-quiet platform-danger" onClick={() => { setActionError(null); setPending({ active: false }); }}>Suspend organization</button>
               ) : (
@@ -1178,6 +1186,7 @@ function Plans({ navigate }: { navigate: Navigate }) {
 // ----------------------------------------------------------- org-admins-view
 export function PlatformConsole({ pathname, navigate }: { pathname: string; navigate: Navigate }) {
   const orgMatch = /^\/hq\/organizations\/(\d+)$/.exec(pathname);
+  const dashboardsMatch = /^\/hq\/organizations\/(\d+)\/dashboards$/.exec(pathname);
   let section: Section = "home";
   if (pathname.startsWith("/hq/organizations")) section = "organizations";
   else if (pathname === "/hq/audit") section = "audit";
@@ -1201,7 +1210,30 @@ export function PlatformConsole({ pathname, navigate }: { pathname: string; navi
         ))}
       </nav>
       {section === "home" && <Home navigate={navigate} />}
-      {section === "organizations" && (orgMatch ? <OrganizationDetail key={orgMatch[1]} organizationId={Number(orgMatch[1])} navigate={navigate} /> : <Organizations navigate={navigate} />)}
+      {section === "organizations" && (
+        dashboardsMatch ? (
+          <>
+            <button
+              type="button"
+              className="phase-nine-text-button"
+              onClick={() => navigate(`/hq/organizations/${dashboardsMatch[1]}`)}
+            >
+              ← Back to workspace
+            </button>
+            <DashboardSettingsPage
+              key={dashboardsMatch[1]}
+              organizationId={Number(dashboardsMatch[1])}
+              role="MANAGER"
+              onChanged={() => undefined}
+              hq
+            />
+          </>
+        ) : orgMatch ? (
+          <OrganizationDetail key={orgMatch[1]} organizationId={Number(orgMatch[1])} navigate={navigate} />
+        ) : (
+          <Organizations navigate={navigate} />
+        )
+      )}
       {section === "audit" && <AuditLog />}
       {section === "settings" && <PlatformSettings />}
       {section === "operations" && <Operations navigate={navigate} />}

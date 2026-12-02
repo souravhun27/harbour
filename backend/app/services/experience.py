@@ -289,6 +289,49 @@ def _active_membership(
     return membership, organization
 
 
+HQ_ONLY_WIDGETS = frozenset({"dashboard_settings"})
+HQ_ONLY_MESSAGE = (
+    "Dashboards are managed by the Harbour team. Contact Harbour support to change them."
+)
+
+
+def _editable_organization(
+    database: Session, organization_id: int, actor: User, *, hq: bool
+) -> Organization:
+    """Only Harbour HQ changes dashboard layouts, labels, features and presets.
+
+    Workspace members (owners and managers included) can still read them.
+    """
+    if not hq:
+        raise ExperienceForbidden(HQ_ONLY_MESSAGE)
+    organization = database.scalar(
+        select(Organization).where(
+            Organization.id == organization_id, Organization.is_active.is_(True)
+        )
+    )
+    if organization is None:
+        raise ExperienceNotFound
+    return organization
+
+
+def _audit_hq_change(database: Session, organization_id: int, actor: User, action: str, **details) -> None:
+    """HQ actions go to the platform audit log (workspace logs only hold members)."""
+    from app.db.models import PlatformAuditLog
+
+    database.add(
+        PlatformAuditLog(
+            actor_user_id=actor.id,
+            action=action,
+            entity_type="DASHBOARD_EXPERIENCE",
+            entity_id=str(organization_id),
+            target_organization_id=organization_id,
+            outcome="SUCCESS",
+            summary=f"{action.replace('_', ' ').title()} for workspace {organization_id}",
+            details=details,
+        )
+    )
+
+
 def _role_value(role: str) -> str:
     if role not in ROLES:
         raise ExperienceInvalid("Choose resident, staff, manager or organization admin.")
@@ -480,8 +523,11 @@ def _section_view(item: dict, labels: dict[str, str], role: str | None = None) -
 
 
 # ---------------------------------------------------------------- manager API
-def get_experience(database: Session, organization_id: int, actor: User) -> dict:
-    _, organization = _active_membership(database, organization_id, actor, manager=True)
+def get_experience(database: Session, organization_id: int, actor: User, *, hq: bool = False) -> dict:
+    if hq:
+        organization = _editable_organization(database, organization_id, actor, hq=True)
+    else:
+        _, organization = _active_membership(database, organization_id, actor, manager=True)
     config = _config(database, organization)
     labels = _effective_labels(config)
     layouts = {}
@@ -534,20 +580,21 @@ def catalog() -> dict:
 
 
 def save_draft(
-    database: Session, organization_id: int, actor: User, role: str, sections: list[dict]
+    database: Session, organization_id: int, actor: User, role: str, sections: list[dict], *, hq: bool = False
 ) -> dict:
-    _, organization = _active_membership(database, organization_id, actor, manager=True)
+    organization = _editable_organization(database, organization_id, actor, hq=hq)
     role = _role_value(role)
     config = _config(database, organization)
     clean = validate_layout(role, sections)
     row = _layout_row(database, organization_id, role, config.preset)
     row.draft = clean
+    _audit_hq_change(database, organization_id, actor, "DASHBOARD_DRAFT_SAVED", role=role)
     database.commit()
-    return get_experience(database, organization_id, actor)
+    return get_experience(database, organization_id, actor, hq=hq)
 
 
-def publish_layout(database: Session, organization_id: int, actor: User, role: str) -> dict:
-    _, organization = _active_membership(database, organization_id, actor, manager=True)
+def publish_layout(database: Session, organization_id: int, actor: User, role: str, *, hq: bool = False) -> dict:
+    organization = _editable_organization(database, organization_id, actor, hq=hq)
     role = _role_value(role)
     config = _config(database, organization)
     row = _layout_row(database, organization_id, role, config.preset)
@@ -556,12 +603,13 @@ def publish_layout(database: Session, organization_id: int, actor: User, role: s
     row.published = clean
     row.version += 1
     row.published_at = datetime.now(UTC)
+    _audit_hq_change(database, organization_id, actor, "DASHBOARD_PUBLISHED", role=role, version=row.version)
     database.commit()
-    return get_experience(database, organization_id, actor)
+    return get_experience(database, organization_id, actor, hq=hq)
 
 
-def reset_layout(database: Session, organization_id: int, actor: User, role: str) -> dict:
-    _, organization = _active_membership(database, organization_id, actor, manager=True)
+def reset_layout(database: Session, organization_id: int, actor: User, role: str, *, hq: bool = False) -> dict:
+    organization = _editable_organization(database, organization_id, actor, hq=hq)
     role = _role_value(role)
     config = _config(database, organization)
     row = _layout_row(database, organization_id, role, config.preset)
@@ -569,8 +617,9 @@ def reset_layout(database: Session, organization_id: int, actor: User, role: str
     row.published = None
     row.version += 1
     row.published_at = None
+    _audit_hq_change(database, organization_id, actor, "DASHBOARD_RESET", role=role)
     database.commit()
-    return get_experience(database, organization_id, actor)
+    return get_experience(database, organization_id, actor, hq=hq)
 
 
 def update_settings(
@@ -580,8 +629,9 @@ def update_settings(
     *,
     labels: dict[str, str | None] | None,
     disabled_features: list[str] | None,
+    hq: bool = False,
 ) -> dict:
-    _, organization = _active_membership(database, organization_id, actor, manager=True)
+    organization = _editable_organization(database, organization_id, actor, hq=hq)
     config = _config(database, organization)
     if labels is not None:
         config.labels = validate_labels(labels)
@@ -591,8 +641,12 @@ def update_settings(
             raise ExperienceInvalid(f"Unknown feature: {unknown[0]}")
         config.disabled_features = sorted(set(disabled_features))
     config.updated_by_user_id = actor.id
+    _audit_hq_change(
+        database, organization_id, actor, "DASHBOARD_SETTINGS_CHANGED",
+        labels=labels is not None, disabled_features=config.disabled_features,
+    )
     database.commit()
-    return get_experience(database, organization_id, actor)
+    return get_experience(database, organization_id, actor, hq=hq)
 
 
 def change_preset(
@@ -603,9 +657,10 @@ def change_preset(
     preset: str,
     strategy: str,
     confirm: bool,
+    hq: bool = False,
 ) -> dict:
     """Preview or apply a type change. Information data is never touched."""
-    _, organization = _active_membership(database, organization_id, actor, manager=True)
+    organization = _editable_organization(database, organization_id, actor, hq=hq)
     if preset not in PRESETS:
         raise ExperienceInvalid("Unknown preset.")
     config = _config(database, organization)
@@ -659,6 +714,7 @@ def change_preset(
         config.labels = {}
     config.preset = preset
     config.updated_by_user_id = actor.id
+    _audit_hq_change(database, organization_id, actor, "DASHBOARD_PRESET_CHANGED", preset=preset, strategy=strategy)
     database.commit()
     return {**summary, "applied": True}
 
@@ -713,13 +769,10 @@ def _apply_personal(layout: list[dict], preference: list | None) -> list[dict]:
 def effective_dashboard(database: Session, organization_id: int, user: User) -> dict:
     membership, organization = _active_membership(database, organization_id, user)
     layout, labels, config = _effective(database, organization, membership)
-    pref = database.scalar(
-        select(UserDashboardPreference).where(
-            UserDashboardPreference.organization_id == organization_id,
-            UserDashboardPreference.user_id == user.id,
-        )
-    )
-    final = _apply_personal(layout, pref.layout if pref else None)
+    # The dashboard editor lives in Harbour HQ now, so members never get a link to it.
+    layout = [item for item in layout if item["widget"] not in HQ_ONLY_WIDGETS]
+    # Personal rearranging was removed: Harbour HQ's published layout is what everyone sees.
+    final = layout
     database.commit()
     m_role = layout_role(membership.role)
     return {
@@ -729,43 +782,16 @@ def effective_dashboard(database: Session, organization_id: int, user: User) -> 
         "labels": labels,
         "sections": [_section_view(item, labels, m_role) for item in final],
         "organization_sections": [_section_view(item, labels, m_role) for item in layout],
-        "has_personal_preferences": pref is not None,
+        "has_personal_preferences": False,
     }
 
 
 def save_personal(
     database: Session, organization_id: int, user: User, sections: list[dict]
 ) -> dict:
-    membership, organization = _active_membership(database, organization_id, user)
-    layout, _, _ = _effective(database, organization, membership)
-    allowed = {item["widget"] for item in layout if item["visible"]}
-    seen: set[str] = set()
-    clean: list[dict] = []
-    for item in sections:
-        widget = item["widget"]
-        if widget not in allowed:
-            raise ExperienceInvalid("That widget is not available on your dashboard.")
-        if widget in seen:
-            raise ExperienceInvalid("Each widget can appear only once.")
-        seen.add(widget)
-        clean.append({"widget": widget, "visible": bool(item["visible"])})
-    if not any(item["visible"] for item in clean):
-        raise ExperienceInvalid("Keep at least one widget visible.")
-    pref = database.scalar(
-        select(UserDashboardPreference).where(
-            UserDashboardPreference.organization_id == organization_id,
-            UserDashboardPreference.user_id == user.id,
-        )
-    )
-    if pref is None:
-        pref = UserDashboardPreference(
-            organization_id=organization_id, user_id=user.id, layout=clean
-        )
-        database.add(pref)
-    else:
-        pref.layout = clean
-    database.commit()
-    return effective_dashboard(database, organization_id, user)
+    """Personal rearranging was removed: only Harbour HQ changes dashboards."""
+    _active_membership(database, organization_id, user)
+    raise ExperienceForbidden(HQ_ONLY_MESSAGE)
 
 
 def reset_personal(database: Session, organization_id: int, user: User) -> dict:

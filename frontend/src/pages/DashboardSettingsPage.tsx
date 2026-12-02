@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -232,6 +232,9 @@ const STAFF_SECTIONS_INFO: Record<
     category: "Property & Spaces",
   },
 };
+
+/** True when Harbour HQ is editing a workspace's dashboards (platform API). */
+const HqEditContext = createContext(false);
 
 function getSectionMeta(role: DashboardRole | string | undefined, widget: string) {
   if (role === "MANAGER") return MANAGER_SECTIONS_INFO[widget];
@@ -1151,6 +1154,7 @@ function PresetChanger({
   onApplied: () => void;
 }) {
   const { token, fail } = useGuard();
+  const hq = useContext(HqEditContext);
   const [target, setTarget] = useState(config.preset);
   const [summary, setSummary] = useState<PresetChangeSummary | null>(null);
   const [strategy, setStrategy] = useState<Exclude<PresetStrategy, "preview">>("keep");
@@ -1167,7 +1171,7 @@ function PresetChanger({
     setError("");
     setNotice("");
     try {
-      setSummary(await changePreset(organizationId, accessToken, { preset: target, strategy: "preview", confirm: false }));
+      setSummary(await changePreset(organizationId, accessToken, { preset: target, strategy: "preview", confirm: false }, hq));
       setConfirmed(false);
     } catch (reason) {
       setError(fail(reason, "The change couldn’t be previewed."));
@@ -1182,7 +1186,7 @@ function PresetChanger({
     setBusy(true);
     setError("");
     try {
-      await changePreset(organizationId, accessToken, { preset: target, strategy, confirm: true });
+      await changePreset(organizationId, accessToken, { preset: target, strategy, confirm: true }, hq);
       setSummary(null);
       setNotice("Organization type updated. Your information, contacts and custom fields were preserved.");
       onApplied();
@@ -1290,6 +1294,7 @@ function LabelsAndFeatures({
   onChanged: (config: ExperienceConfig) => void;
 }) {
   const { token, fail } = useGuard();
+  const hq = useContext(HqEditContext);
   const [labels, setLabels] = useState<Record<string, string>>(config.labels);
   const [disabled, setDisabled] = useState<string[]>(config.disabled_features);
   const [busy, setBusy] = useState(false);
@@ -1312,7 +1317,7 @@ function LabelsAndFeatures({
         await updateExperienceSettings(organizationId, accessToken, {
           labels: Object.fromEntries(config.catalog.label_keys.map((key) => [key, labels[key]?.trim() || null])),
           disabled_features: disabled,
-        }),
+        }, hq),
       );
       setNotice("Terminology, headings and feature availability saved.");
     } catch (reason) {
@@ -1516,13 +1521,34 @@ export function DashboardSettingsPage({
   organizationId,
   role,
   onChanged,
+  hq = false,
 }: {
   organizationId: number;
   role: DashboardRole | "ORGANIZATION_ADMIN";
   onChanged: (dashboard?: EffectiveDashboard) => void;
+  /** Harbour HQ editing a workspace: uses the platform API, no personal tab. */
+  hq?: boolean;
+}) {
+  return (
+    <HqEditContext.Provider value={hq}>
+      <DashboardSettingsInner organizationId={organizationId} role={role} onChanged={onChanged} hq={hq} />
+    </HqEditContext.Provider>
+  );
+}
+
+function DashboardSettingsInner({
+  organizationId,
+  role,
+  onChanged,
+  hq,
+}: {
+  organizationId: number;
+  role: DashboardRole | "ORGANIZATION_ADMIN";
+  onChanged: (dashboard?: EffectiveDashboard) => void;
+  hq: boolean;
 }) {
   const { token, fail } = useGuard();
-  const manager = role === "MANAGER";
+  const manager = hq || role === "MANAGER";
 
   const [activeTab, setActiveTab] = useState<"layout" | "sections" | "appearance" | "preview" | "personal">("layout");
   const [selectedRole, setSelectedRole] = useState<DashboardRole>("RESIDENT");
@@ -1541,7 +1567,7 @@ export function DashboardSettingsPage({
     const accessToken = token();
     if (!accessToken) return;
     const controller = new AbortController();
-    getExperience(organizationId, accessToken, controller.signal)
+    getExperience(organizationId, accessToken, controller.signal, hq)
       .then((cfg) => {
         setConfig(cfg);
         setRows(cfg.layouts[selectedRole]?.draft ?? []);
@@ -1550,7 +1576,7 @@ export function DashboardSettingsPage({
         if (!controller.signal.aborted) setError(fail(reason, "Dashboard settings couldn’t be loaded."));
       });
     return () => controller.abort();
-  }, [organizationId, manager, reload, selectedRole, token, fail]);
+  }, [organizationId, manager, reload, selectedRole, token, fail, hq]);
 
   const activeLayout = config?.layouts[selectedRole];
   const disabledFeatures = useMemo(() => new Set(config?.disabled_features ?? []), [config]);
@@ -1574,7 +1600,7 @@ export function DashboardSettingsPage({
     setNotice("");
     const payload = rows.map((r) => ({ widget: r.widget, visible: r.visible, title: r.title || null }));
     try {
-      const updated = await saveLayoutDraft(organizationId, accessToken, selectedRole, payload);
+      const updated = await saveLayoutDraft(organizationId, accessToken, selectedRole, payload, hq);
       setConfig(updated);
       setRows(updated.layouts[selectedRole]?.draft ?? rows);
       setNotice("Draft saved successfully. Changes remain private until published.");
@@ -1594,8 +1620,8 @@ export function DashboardSettingsPage({
     setNotice("");
     const payload = rows.map((r) => ({ widget: r.widget, visible: r.visible, title: r.title || null }));
     try {
-      await saveLayoutDraft(organizationId, accessToken, selectedRole, payload);
-      const updated = await publishLayout(organizationId, accessToken, selectedRole);
+      await saveLayoutDraft(organizationId, accessToken, selectedRole, payload, hq);
+      const updated = await publishLayout(organizationId, accessToken, selectedRole, hq);
       setConfig(updated);
       setRows(updated.layouts[selectedRole]?.draft ?? rows);
       setNotice(`Published! ${ROLE_LABEL[selectedRole]} now see this updated dashboard.`);
@@ -1614,7 +1640,7 @@ export function DashboardSettingsPage({
     setError("");
     setNotice("");
     try {
-      const updated = await resetLayout(organizationId, accessToken, selectedRole);
+      const updated = await resetLayout(organizationId, accessToken, selectedRole, hq);
       setConfig(updated);
       setRows(updated.layouts[selectedRole]?.draft ?? []);
       setShowResetConfirm(false);
@@ -1648,11 +1674,12 @@ export function DashboardSettingsPage({
 
   return (
     <section className="phase-nine-page" aria-labelledby="dashboard-settings-title">
-      <p className="section-overline">RESIDENT EXPERIENCE MANAGEMENT</p>
-      <h1 id="dashboard-settings-title">Resident Dashboard Management Centre</h1>
+      <p className="section-overline">{hq ? "HARBOUR HQ · WORKSPACE DASHBOARDS" : "RESIDENT EXPERIENCE MANAGEMENT"}</p>
+      <h1 id="dashboard-settings-title">{hq ? "Dashboard setup" : "Resident Dashboard Management Centre"}</h1>
       <p className="account-lede">
-        Configure layout, section order, visibility, and appearance for residents in this organization.
-        Drafts stay private until published.
+        {hq
+          ? "Choose what each role sees in this workspace. Only Harbour HQ can change this; drafts stay private until published."
+          : "Configure layout, section order, visibility, and appearance for residents in this organization. Drafts stay private until published."}
       </p>
 
       {/* Classification Tabs - Always visible */}
@@ -1701,17 +1728,19 @@ export function DashboardSettingsPage({
           <Eye size={14} aria-hidden="true" style={{ marginRight: "0.35rem" }} />
           D. Live Resident Preview
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "personal"}
-          className={`phase-nine-tab ${activeTab === "personal" ? "is-active" : ""}`}
-          aria-current={activeTab === "personal" ? "page" : undefined}
-          onClick={() => setActiveTab("personal")}
-        >
-          <User size={14} aria-hidden="true" style={{ marginRight: "0.35rem" }} />
-          My Personal Dashboard
-        </button>
+        {!hq && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "personal"}
+            className={`phase-nine-tab ${activeTab === "personal" ? "is-active" : ""}`}
+            aria-current={activeTab === "personal" ? "page" : undefined}
+            onClick={() => setActiveTab("personal")}
+          >
+            <User size={14} aria-hidden="true" style={{ marginRight: "0.35rem" }} />
+            My Personal Dashboard
+          </button>
+        )}
       </nav>
 
       {/* Tab E: Personal Customizer can render independently */}

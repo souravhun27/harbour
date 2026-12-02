@@ -117,16 +117,12 @@ describe("Phase 14 conversations and dashboard settings", () => {
     expect(screen.queryByLabelText("Subject")).not.toBeInTheDocument();
   });
 
-  it("saves a personal dashboard layout", async () => {
-    const user = userEvent.setup();
+  it("no longer lets residents save a personal dashboard layout", async () => {
     const calls = install("RESIDENT");
     open("/app/settings/dashboard");
 
-    await user.click(await screen.findByRole("button", { name: "Move Maintenance down" }));
-    await user.click(screen.getByRole("button", { name: "Save my layout" }));
-    await vi.waitFor(() => {
-      const put = calls.find((c) => c.method === "PUT" && c.path.endsWith("/dashboard/preferences"));
-      expect(put).toBeTruthy();
-    });
+    expect(await screen.findByRole("heading", { name: "Dashboards are set up by Harbour" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Save my layout" })).not.toBeInTheDocument();
+    expect(calls.some((c) => c.path.endsWith("/dashboard/preferences"))).toBe(false);
   });
 });

@@ -115,6 +115,10 @@ def url(org: int, suffix: str) -> str:
     return f"/api/v1/organizations/{org}/{suffix}"
 
 
+def hq_url(org: int, suffix: str) -> str:
+    return f"/api/v1/platform/organizations/{org}/{suffix}"
+
+
 def widgets(response) -> list[str]:
     return [item["widget"] for item in response.json()["sections"] if item["visible"]]
 
@@ -130,6 +134,7 @@ def test_default_dashboards_follow_preset_and_role(client, world) -> None:
     assert "members" not in visible
     manager = widgets(client.get(url(org, "dashboard"), headers=headers(world["manager"])))
     assert "members" in manager
+    assert "dashboard_settings" not in manager
     staff = widgets(client.get(url(org, "dashboard"), headers=headers(world["staff"])))
     assert "conversations" not in staff and "bookings" not in staff
 
@@ -142,17 +147,46 @@ def test_dashboard_requires_membership_and_is_tenant_scoped(client, world) -> No
     assert client.get(url(org, "dashboard")).status_code == 401
 
 
-def test_only_managers_configure_experience(client, world) -> None:
+def test_only_harbour_hq_configures_experience(client, world, session_factory) -> None:
+    from app.db.models import PlatformAuditLog
+
     org = world["org"]
     body = {"sections": [{"widget": "maintenance", "visible": True}]}
     for actor in ("resident", "staff", "other_manager"):
         assert client.get(url(org, "experience"), headers=headers(world[actor])).status_code == 403
         assert client.put(url(org, "experience/layouts/RESIDENT"), json=body, headers=headers(world[actor])).status_code == 403
+    # Managers can still read the setup but can no longer change any of it.
+    manager = headers(world["manager"])
+    assert client.get(url(org, "experience"), headers=manager).status_code == 200
+    refused = [
+        client.put(url(org, "experience/layouts/RESIDENT"), json=body, headers=manager),
+        client.post(url(org, "experience/layouts/RESIDENT/publish"), headers=manager),
+        client.post(url(org, "experience/layouts/RESIDENT/reset"), headers=manager),
+        client.patch(url(org, "experience/settings"), json={"disabled_features": ["spaces"]}, headers=manager),
+        client.post(url(org, "experience/preset"), json={"preset": "commercial"}, headers=manager),
+    ]
+    for response in refused:
+        assert response.status_code == 403
+        assert "Harbour team" in response.json()["detail"]
+    # Workspace members can't reach the HQ endpoints either.
+    assert client.get(hq_url(org, "experience"), headers=manager).status_code == 403
+    assert client.put(hq_url(org, "experience/layouts/RESIDENT"), json=body, headers=manager).status_code == 403
+    # Harbour HQ can, and every change is audit-logged.
+    hq = headers(world["platform"])
+    assert client.get(hq_url(org, "experience"), headers=hq).status_code == 200
+    assert client.put(hq_url(org, "experience/layouts/RESIDENT"), json=body, headers=hq).status_code == 200
+    assert client.post(hq_url(org, "experience/layouts/RESIDENT/publish"), headers=hq).status_code == 200
+    assert client.get(hq_url(999999, "experience"), headers=hq).status_code == 404
+    with session_factory() as database:
+        actions = database.scalars(
+            select(PlatformAuditLog.action).where(PlatformAuditLog.entity_type == "DASHBOARD_EXPERIENCE")
+        ).all()
+        assert actions == ["DASHBOARD_DRAFT_SAVED", "DASHBOARD_PUBLISHED"]
 
 
 def test_layout_validation_rejects_unsafe_and_unauthorized_widgets(client, world) -> None:
-    org, manager = world["org"], headers(world["manager"])
-    path = url(org, "experience/layouts/RESIDENT")
+    org, manager = world["org"], headers(world["platform"])
+    path = hq_url(org, "experience/layouts/RESIDENT")
     cases = [
         [{"widget": "<script>", "visible": True}],
         [{"widget": "members", "visible": True}],
@@ -166,23 +200,23 @@ def test_layout_validation_rejects_unsafe_and_unauthorized_widgets(client, world
 
 
 def test_draft_is_not_live_until_published_and_reset_restores_preset(client, world) -> None:
-    org, manager, resident = world["org"], headers(world["manager"]), headers(world["resident"])
+    org, manager, resident = world["org"], headers(world["platform"]), headers(world["resident"])
     sections = [
         {"widget": "announcements", "visible": True, "title": "House news"},
         {"widget": "maintenance", "visible": True},
         {"widget": "information", "visible": False},
     ]
-    saved = client.put(url(org, "experience/layouts/RESIDENT"), json={"sections": sections}, headers=manager)
+    saved = client.put(hq_url(org, "experience/layouts/RESIDENT"), json={"sections": sections}, headers=manager)
     assert saved.status_code == 200
     assert saved.json()["layouts"]["RESIDENT"]["has_unpublished_changes"] is True
     assert widgets(client.get(url(org, "dashboard"), headers=resident))[0] == "information"
 
-    assert client.post(url(org, "experience/layouts/RESIDENT/publish"), headers=manager).status_code == 200
+    assert client.post(hq_url(org, "experience/layouts/RESIDENT/publish"), headers=manager).status_code == 200
     live = client.get(url(org, "dashboard"), headers=resident)
     assert widgets(live) == ["announcements", "maintenance"]
     assert live.json()["sections"][0]["label"] == "House news"
 
-    reset = client.post(url(org, "experience/layouts/RESIDENT/reset"), headers=manager)
+    reset = client.post(hq_url(org, "experience/layouts/RESIDENT/reset"), headers=manager)
     assert reset.status_code == 200
     assert widgets(client.get(url(org, "dashboard"), headers=resident))[0] == "information"
 
@@ -205,9 +239,9 @@ def test_corrupted_published_layout_recovers_to_defaults(client, world, session_
 
 
 def test_disabled_feature_is_hidden_and_labels_are_validated(client, world) -> None:
-    org, manager = world["org"], headers(world["manager"])
+    org, manager = world["org"], headers(world["platform"])
     ok = client.patch(
-        url(org, "experience/settings"),
+        hq_url(org, "experience/settings"),
         json={"labels": {"resident_term": "Traveler"}, "disabled_features": ["spaces"]},
         headers=manager,
     )
@@ -216,36 +250,34 @@ def test_disabled_feature_is_hidden_and_labels_are_validated(client, world) -> N
     assert dashboard["labels"]["resident_term"] == "Traveler"
     assert all(item["widget"] != "spaces" or not item["visible"] for item in dashboard["sections"])
     for payload in ({"labels": {"resident_term": "<b>"}}, {"labels": {"nope": "x"}}, {"disabled_features": ["bogus"]}):
-        assert client.patch(url(org, "experience/settings"), json=payload, headers=manager).status_code == 422
+        assert client.patch(hq_url(org, "experience/settings"), json=payload, headers=manager).status_code == 422
 
 
-def test_personal_preferences_are_separate_and_resettable(client, world) -> None:
+def test_personal_rearranging_is_removed_and_old_preferences_are_ignored(client, world, session_factory) -> None:
+    from app.db.models import UserDashboardPreference
+
     org = world["org"]
-    resident, resident2, manager = headers(world["resident"]), headers(world["resident2"]), headers(world["manager"])
+    resident = headers(world["resident"])
     base = widgets(client.get(url(org, "dashboard"), headers=resident))
     mine = [{"widget": "announcements", "visible": True}, {"widget": "information", "visible": False}]
-    saved = client.put(url(org, "dashboard/preferences"), json={"sections": mine}, headers=resident)
-    assert saved.status_code == 200
-    assert widgets(saved)[0] == "announcements" and "information" not in widgets(saved)
-    assert saved.json()["has_personal_preferences"] is True
-    assert widgets(client.get(url(org, "dashboard"), headers=resident2)) == base
-    experience = client.get(url(org, "experience"), headers=manager).json()
-    assert experience["layouts"]["RESIDENT"]["published"] is None
-    forbidden = client.put(
-        url(org, "dashboard/preferences"),
-        json={"sections": [{"widget": "members", "visible": True}]},
-        headers=resident,
-    )
-    assert forbidden.status_code == 422
-    reset = client.delete(url(org, "dashboard/preferences"), headers=resident)
-    assert widgets(reset) == base and reset.json()["has_personal_preferences"] is False
+    refused = client.put(url(org, "dashboard/preferences"), json={"sections": mine}, headers=resident)
+    assert refused.status_code == 403
+    assert "Harbour team" in refused.json()["detail"]
+    # A layout saved before this change no longer overrides the HQ layout.
+    with session_factory() as database:
+        database.add(UserDashboardPreference(organization_id=org, user_id=world["resident"], layout=mine))
+        database.commit()
+    dashboard = client.get(url(org, "dashboard"), headers=resident)
+    assert widgets(dashboard) == base
+    assert dashboard.json()["has_personal_preferences"] is False
+    assert client.delete(url(org, "dashboard/preferences"), headers=resident).status_code == 200
 
 
 def test_preset_change_previews_then_preserves_custom_work(client, world, session_factory) -> None:
-    org, manager = world["org"], headers(world["manager"])
+    org, manager, hq = world["org"], headers(world["manager"]), headers(world["platform"])
     custom = [{"widget": "announcements", "visible": True}, {"widget": "maintenance", "visible": True}]
-    client.put(url(org, "experience/layouts/RESIDENT"), json={"sections": custom}, headers=manager)
-    client.patch(url(org, "experience/settings"), json={"labels": {"maintenance": "Fix it"}}, headers=manager)
+    client.put(hq_url(org, "experience/layouts/RESIDENT"), json={"sections": custom}, headers=hq)
+    client.patch(hq_url(org, "experience/settings"), json={"labels": {"maintenance": "Fix it"}}, headers=hq)
     field = client.post(
         url(org, "information/fields"),
         json={"key": "wifi_name", "label": "Wi-Fi", "field_type": "SHORT_TEXT"},
@@ -253,19 +285,19 @@ def test_preset_change_previews_then_preserves_custom_work(client, world, sessio
     ).json()
     client.put(url(org, f"information/fields/{field['id']}/value"), json={"value": "Harbor"}, headers=manager)
 
-    preview = client.post(url(org, "experience/preset"), json={"preset": "commercial"}, headers=manager)
+    preview = client.post(hq_url(org, "experience/preset"), json={"preset": "commercial"}, headers=hq)
     assert preview.status_code == 200 and preview.json()["applied"] is False
-    assert client.get(url(org, "experience"), headers=manager).json()["preset"] == "hospitality"
-    assert client.post(url(org, "experience/preset"), json={"preset": "commercial", "strategy": "keep"}, headers=manager).status_code == 422
-    assert client.post(url(org, "experience/preset"), json={"preset": "nope", "strategy": "keep", "confirm": True}, headers=manager).status_code == 422
+    assert client.get(hq_url(org, "experience"), headers=hq).json()["preset"] == "hospitality"
+    assert client.post(hq_url(org, "experience/preset"), json={"preset": "commercial", "strategy": "keep"}, headers=hq).status_code == 422
+    assert client.post(hq_url(org, "experience/preset"), json={"preset": "nope", "strategy": "keep", "confirm": True}, headers=hq).status_code == 422
 
     kept = client.post(
-        url(org, "experience/preset"),
+        hq_url(org, "experience/preset"),
         json={"preset": "commercial", "strategy": "keep", "confirm": True},
-        headers=manager,
+        headers=hq,
     )
     assert kept.status_code == 200 and kept.json()["applied"] is True
-    experience = client.get(url(org, "experience"), headers=manager).json()
+    experience = client.get(hq_url(org, "experience"), headers=hq).json()
     assert experience["preset"] == "commercial"
     assert experience["labels"] == {"maintenance": "Fix it"}
     assert [s["widget"] for s in experience["layouts"]["RESIDENT"]["draft"] if s["visible"]] == ["announcements", "maintenance"]
@@ -273,11 +305,11 @@ def test_preset_change_previews_then_preserves_custom_work(client, world, sessio
         assert database.scalar(select(func.count()).select_from(InformationFieldValue)) == 1
 
     client.post(
-        url(org, "experience/preset"),
+        hq_url(org, "experience/preset"),
         json={"preset": "co_living", "strategy": "reset", "confirm": True},
-        headers=manager,
+        headers=hq,
     )
-    reset = client.get(url(org, "experience"), headers=manager).json()
+    reset = client.get(hq_url(org, "experience"), headers=hq).json()
     assert reset["labels"] == {}
     assert reset["layouts"]["RESIDENT"]["draft"][0]["widget"] == "announcements"
 
