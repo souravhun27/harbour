@@ -41,6 +41,10 @@ class Settings(BaseSettings):
     # Brevo sends over HTTPS, so it works on hosts that block SMTP (e.g. Render free).
     brevo_api_key: str | None = None
     email_from: str | None = None
+    # Optional: lets Harbour Assistant answer free-form questions with Claude.
+    # Without it the assistant still answers from the built-in guide.
+    anthropic_api_key: str | None = None
+    assistant_model: str = "claude-opus-5-5"
     frontend_url: str | None = None
     # When set (e.g. /app/frontend/dist in Docker), the API also serves the
     # built website so both live on one address.
@@ -65,6 +69,24 @@ class Settings(BaseSettings):
     @property
     def effective_email_from(self) -> str:
         return (self.email_from or self.smtp_from_email or f"{self.app_title} <noreply@resend.dev>").strip()
+
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        """Accept the URLs free Postgres hosts hand out (Neon, Supabase, Render).
+
+        They use ``postgres://`` or ``postgresql://``; SQLAlchemy needs an
+        explicit, installed driver, so both become ``postgresql+psycopg2://``.
+        """
+        url = value.strip()
+        for prefix in ("postgres://", "postgresql://"):
+            if url.startswith(prefix):
+                return "postgresql+psycopg2://" + url[len(prefix):]
+        return url
+
+    @property
+    def uses_sqlite(self) -> bool:
+        return self.database_url.startswith("sqlite")
 
     @field_validator("public_app_base_url")
     @classmethod

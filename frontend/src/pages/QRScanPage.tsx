@@ -161,8 +161,22 @@ export function QRScanPage({ token, navigate }: { token: string; navigate: Navig
   return (
     <main className="public-report">
       <header className="public-report-brand">
-        <span className="public-report-mark" aria-hidden="true"><QrCode size={18} /></span>
-        <span>Harbour</span>
+        <a
+          href="/"
+          className="public-report-home"
+          onClick={(event) => { event.preventDefault(); navigate("/"); }}
+          aria-label="Harbour home"
+        >
+          <span className="public-report-mark" aria-hidden="true"><QrCode size={18} /></span>
+          <span>Harbour</span>
+        </a>
+        <a
+          href="/"
+          className="back-home-link"
+          onClick={(event) => { event.preventDefault(); navigate("/"); }}
+        >
+          <span aria-hidden="true">←</span> Home
+        </a>
       </header>
 
       <section className="public-report-card" aria-live="polite">

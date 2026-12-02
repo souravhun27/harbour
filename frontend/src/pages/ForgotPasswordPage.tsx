@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Navigate } from "../App";
-import { Brand } from "../components/Brand";
+import { PublicTopBar } from "../components/Brand";
 import { RouteLink } from "../components/RouteLink";
 import { errorMessage, fieldError, requestPasswordReset } from "../lib/api";
 
@@ -36,7 +36,7 @@ export function ForgotPasswordPage({ navigate }: { navigate: Navigate }) {
   return (
     <main className="auth-page">
       <a className="skip-link" href="#auth-content">Skip to password recovery</a>
-      <div className="auth-side-note"><Brand navigate={navigate} /></div>
+      <PublicTopBar navigate={navigate} />
       <section className="auth-layout" id="auth-content">
         <div className="auth-intro">
           <p className="section-overline">ACCOUNT RECOVERY</p>

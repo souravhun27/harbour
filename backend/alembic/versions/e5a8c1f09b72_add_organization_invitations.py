@@ -101,6 +101,7 @@ def upgrade() -> None:
         ["organization_id", "email"],
         unique=True,
         sqlite_where=sa.text("status = 'PENDING'"),
+        postgresql_where=sa.text("status = 'PENDING'"),
     )
     op.create_index(
         "ix_invitations_org_created",

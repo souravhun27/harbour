@@ -10,8 +10,10 @@ import {
   Sun,
   Menu,
   X,
+  ArrowLeft,
 } from "lucide-react";
 import { NavIcon } from "./NavIcon";
+import { AssistantWidget } from "./AssistantWidget";
 import type { Navigate } from "../App";
 import { PICK_WORKSPACE_KEY, useAuth } from "../auth/AuthContext";
 import { WORKSPACE_KEY } from "../lib/doors";
@@ -724,7 +726,7 @@ export function AppShell({
       <aside className={`workspace-sidebar ${isSidebarCollapsed ? "is-collapsed" : ""} ${isMobileNavOpen ? "mobile-nav-open" : ""}`}>
         <div className="workspace-sidebar-header">
           <div className="sidebar-brand-row">
-            <Brand navigate={navigate} compact={isSidebarCollapsed} />
+            <Brand navigate={navigate} compact={isSidebarCollapsed} to="/app" />
             <button
               type="button"
               className="mobile-menu-toggle"
@@ -1359,7 +1361,21 @@ export function AppShell({
 
       <div className="workspace-main-area">
         <header className="workspace-topbar">
-          <div className="workspace-breadcrumb"><span>HARBOUR</span><i>/</i><strong>{headingLabel}</strong></div>
+          <div className="workspace-breadcrumb">
+            {!isDefaultRoute && (
+              <button
+                type="button"
+                className="workspace-back-button"
+                onClick={() => navigate("/app")}
+                aria-label="Back to dashboard"
+                title="Back to dashboard"
+              >
+                <ArrowLeft size={15} aria-hidden="true" /> <span>Dashboard</span>
+              </button>
+            )}
+            <button type="button" className="workspace-breadcrumb-home" onClick={() => navigate("/app")}>HARBOUR</button>
+            <i>/</i><strong>{headingLabel}</strong>
+          </div>
           <div className="workspace-topbar-right">
             {activeMembership && <span className="active-org-mobile">{activeMembership.organization_name}</span>}
             {membershipStatus === "loaded" && activeMembership && (
@@ -1525,6 +1541,13 @@ export function AppShell({
           <span>{showPlatform ? "Platform administration" : activeMembership?.organization_name ?? "Authenticated workspace"}</span>
         </footer>
       </div>
+      {membershipStatus === "loaded" && activeMembership && !showPlatform && (
+        <AssistantWidget
+          organizationId={activeMembership.organization_id}
+          organizationName={activeMembership.organization_name}
+          navigate={navigate}
+        />
+      )}
     </div>
   );
 }

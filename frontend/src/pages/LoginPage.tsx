@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { Navigate } from "../App";
 import { WORKSPACE_KEY, safeReturnTo } from "../lib/doors";
 import { useAuth } from "../auth/AuthContext";
-import { Brand } from "../components/Brand";
+import { PublicTopBar } from "../components/Brand";
 import { RouteLink } from "../components/RouteLink";
 import { InviteLinkEntry } from "../components/InviteLinkEntry";
 import { errorMessage, fieldError } from "../lib/api";
@@ -78,7 +78,7 @@ export function LoginPage({ navigate, workspace }: { navigate: Navigate; workspa
   return (
     <main className="auth-page">
       <a className="skip-link" href="#auth-content">Skip to sign in</a>
-      <div className="auth-side-note"><Brand navigate={navigate} /></div>
+      <PublicTopBar navigate={navigate} />
       <section className="auth-layout" id="auth-content">
         <div className="auth-intro">
           <p className="section-overline">{workspace ? "YOUR WORKSPACE" : door?.overline ?? "WELCOME BACK"}</p>

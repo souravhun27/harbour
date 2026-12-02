@@ -1,5 +1,7 @@
 # Harbour
 
+> **Deploy for free:** see [DEPLOY_FREE.md](DEPLOY_FREE.md) (Render + free PostgreSQL + Brevo email; keeps invites and accounts across restarts).
+>
 > **Quick start:** see [RUNNING.md](RUNNING.md) for current setup and run steps. Paths below that mention `D:\Capstone` refer to an earlier checkout location — use `D:\PROJECTS\Harbour`.
 
 

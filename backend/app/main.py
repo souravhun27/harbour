@@ -21,6 +21,7 @@ from app.api.v1.organization_information import (
 from app.api.v1.announcements import router as announcements_router
 from app.api.v1.experience import router as experience_router
 from app.api.v1.files import router as files_router
+from app.api.v1.assistant import router as assistant_router
 from app.api.v1.invitations import (
     organization_router as invitations_organization_router,
     public_router as invitations_public_router,
@@ -176,6 +177,11 @@ app.include_router(
     qr_codes_router,
     prefix="/api/v1",
     tags=["QR codes"],
+)
+app.include_router(
+    assistant_router,
+    prefix="/api/v1/organizations",
+    tags=["assistant"],
 )
 app.include_router(
     invitations_organization_router,

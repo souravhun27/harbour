@@ -86,7 +86,10 @@ def _summary(invitation: OrganizationInvitation, database: Session | None = None
 
 _DELIVERY_NOTICES = {
     "SENT": "We emailed this link to them. You can also copy it and share it yourself.",
-    "FAILED": "The email couldn't be sent (check the email settings in backend/.env). Copy the link and share it yourself.",
+    "FAILED": (
+        "The email couldn't be sent. Copy the link and share it yourself. "
+        "(Hosting on Render's free plan? It blocks SMTP; use BREVO_API_KEY instead.)"
+    ),
     "NOT_CONFIGURED": "Email isn't set up on this server, so nothing was emailed. Copy the link and share it yourself (WhatsApp, SMS…).",
 }
 

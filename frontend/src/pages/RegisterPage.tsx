@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Navigate } from "../App";
-import { Brand } from "../components/Brand";
+import { PublicTopBar } from "../components/Brand";
 import { RouteLink } from "../components/RouteLink";
 import { InviteLinkEntry } from "../components/InviteLinkEntry";
 import { errorMessage, fieldError, register } from "../lib/api";
@@ -88,7 +88,7 @@ export function RegisterPage({ navigate }: { navigate: Navigate }) {
   if (createdOrganization) {
     return (
       <main className="auth-page">
-        <div className="auth-side-note"><Brand navigate={navigate} /></div>
+        <PublicTopBar navigate={navigate} />
         <section className="success-card" aria-labelledby="registration-success-heading">
           <span className="success-mark" aria-hidden="true">✓</span>
           <p className="section-overline">WORKSPACE CREATED</p>
@@ -107,7 +107,7 @@ export function RegisterPage({ navigate }: { navigate: Navigate }) {
   return (
     <main className="auth-page auth-page-register">
       <a className="skip-link" href="#register-content">Skip to registration</a>
-      <div className="auth-side-note"><Brand navigate={navigate} /></div>
+      <PublicTopBar navigate={navigate} />
       <section className="register-layout" id="register-content">
         <div className="register-intro">
           <p className="section-overline">YOUR WORKSPACE STARTS HERE</p>

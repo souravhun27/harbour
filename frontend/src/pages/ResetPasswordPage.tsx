@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import type { Navigate } from "../App";
-import { Brand } from "../components/Brand";
+import { PublicTopBar } from "../components/Brand";
 import { RouteLink } from "../components/RouteLink";
 import { errorMessage, fieldError, resetPassword } from "../lib/api";
 
@@ -19,7 +19,7 @@ export function ResetPasswordPage({ navigate }: { navigate: Navigate }) {
   if (!token) {
     return (
       <main className="auth-page">
-        <div className="auth-side-note"><Brand navigate={navigate} /></div>
+        <PublicTopBar navigate={navigate} />
         <section className="auth-layout">
           <div className="auth-card">
             <h2>Invalid Reset Link</h2>
@@ -68,7 +68,7 @@ export function ResetPasswordPage({ navigate }: { navigate: Navigate }) {
   return (
     <main className="auth-page">
       <a className="skip-link" href="#auth-content">Skip to reset password</a>
-      <div className="auth-side-note"><Brand navigate={navigate} /></div>
+      <PublicTopBar navigate={navigate} />
       <section className="auth-layout" id="auth-content">
         <div className="auth-intro">
           <p className="section-overline">SECURITY</p>

@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Navigate } from "../App";
 import { useAuth } from "../auth/AuthContext";
-import { Brand } from "../components/Brand";
+import { PublicTopBar } from "../components/Brand";
 import {
   ApiError,
   acceptInvitation,
@@ -39,7 +39,7 @@ function Frame({ children, navigate }: { children: React.ReactNode; navigate: Na
   return (
     <main className="auth-page invite-page">
       <header className="auth-header">
-        <Brand navigate={navigate} />
+        <PublicTopBar navigate={navigate} className="invite-topbar" />
       </header>
       <section className="invite-card" aria-live="polite">
         {children}
@@ -156,7 +156,7 @@ export function InvitePage({ token, navigate }: { token: string; navigate: Navig
     return (
       <Frame navigate={navigate}>
         <h1>Checking your invitation</h1>
-        <p>One momentâ€¦</p>
+        <p>One moment…</p>
       </Frame>
     );
   }
@@ -164,8 +164,14 @@ export function InvitePage({ token, navigate }: { token: string; navigate: Navig
     return (
       <Frame navigate={navigate}>
         <h1>This invitation link isn’t valid</h1>
-        <p>Check that you copied the whole link, or ask the manager for a new one.</p>
-        <button className="button button-primary" onClick={() => navigate("/login")}>Go to sign in</button>
+        <p>
+          Check that you copied the whole link. If it was working before, it may have been replaced by a newer
+          invite, or the workspace was reset. Ask the person who invited you to send a fresh link.
+        </p>
+        <div className="invite-actions">
+          <button className="button button-primary" onClick={() => navigate("/login")}>Go to sign in</button>
+          <button className="button button-quiet" onClick={() => navigate("/")}>Back to home</button>
+        </div>
       </Frame>
     );
   }
@@ -214,7 +220,7 @@ export function InvitePage({ token, navigate }: { token: string; navigate: Navig
           {summary}
           {alert}
           <button className="button button-primary" disabled={busy} onClick={() => void joinAsCurrentUser()}>
-            {busy ? "Joiningâ€¦" : `Join as ${role}`}
+            {busy ? "Joining…" : `Join as ${role}`}
           </button>
         </Frame>
       );
@@ -254,7 +260,7 @@ export function InvitePage({ token, navigate }: { token: string; navigate: Navig
             {fieldErrors.password && <span className="field-error">{fieldErrors.password}</span>}
           </div>
           <button className="button button-primary" type="submit" disabled={busy}>
-            {busy ? "Signing inâ€¦" : "Sign in to continue"}
+            {busy ? "Signing in…" : "Sign in to continue"}
           </button>
         </form>
       </Frame>
@@ -299,7 +305,7 @@ export function InvitePage({ token, navigate }: { token: string; navigate: Navig
           </span>
         </div>
         <button className="button button-primary" type="submit" disabled={busy}>
-          {busy ? "Creating accountâ€¦" : "Create account and join"}
+          {busy ? "Creating account…" : "Create account and join"}
         </button>
       </form>
     </Frame>

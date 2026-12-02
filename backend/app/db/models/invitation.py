@@ -23,6 +23,7 @@ class OrganizationInvitation(TimestampMixin, Base):
             "email",
             unique=True,
             sqlite_where=text("status = 'PENDING'"),
+            postgresql_where=text("status = 'PENDING'"),
         ),
         Index("ix_invitations_org_created", "organization_id", "created_at"),
         Index("ix_invitations_org_email", "organization_id", "email"),

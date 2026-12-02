@@ -7,7 +7,8 @@
  * authenticator-app code).
  */
 import { useState, type FormEvent } from "react";
-import { LogOut, ShieldCheck } from "lucide-react";
+import { Home, LogOut, ShieldCheck } from "lucide-react";
+import { PublicTopBar } from "../components/Brand";
 import type { Navigate } from "../App";
 import { AuthProvider, HQ_TOKEN_KEY, useAuth } from "../auth/AuthContext";
 import { errorMessage, hqCodeStep, hqPasswordStep } from "../lib/api";
@@ -44,6 +45,9 @@ function HqRoutes({ pathname, navigate }: { pathname: string; navigate: Navigate
         <span className="hq-brand"><ShieldCheck size={18} aria-hidden="true" /> Harbour HQ</span>
         <span className="hq-wall">Privacy wall on: plans and counts only</span>
         <span className="hq-user">{user.email}</span>
+        <button type="button" className="button button-quiet" onClick={() => navigate("/")}>
+          <Home size={14} aria-hidden="true" /> Harbour home
+        </button>
         <button
           type="button"
           className="button button-quiet"
@@ -113,6 +117,7 @@ function HqSignIn({ navigate }: { navigate: Navigate }) {
 
   return (
     <main className="auth-page hq-door">
+      <PublicTopBar navigate={navigate} />
       <section className="auth-layout" id="auth-content">
         <div className="auth-intro">
           <p className="section-overline">HARBOUR HQ</p>
