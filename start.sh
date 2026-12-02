@@ -9,6 +9,23 @@ if [ -n "$RENDER_EXTERNAL_URL" ]; then
   export PUBLIC_APP_BASE_URL="${PUBLIC_APP_BASE_URL:-$RENDER_EXTERNAL_URL}"
 fi
 
+# No database given: fall back to a SQLite file (fine for a demo, but see below).
+export DATABASE_URL="${DATABASE_URL:-sqlite:////app/storage/harbour.db}"
+
+case "$DATABASE_URL" in
+  sqlite*)
+    if [ -n "$RENDER" ]; then
+      echo "WARNING: using SQLite on Render. The free disk is wiped whenever the app sleeps"
+      echo "WARNING: or redeploys, so invites, accounts and tickets will disappear."
+      echo "WARNING: Set DATABASE_URL to a free PostgreSQL (Neon or Supabase) to keep them."
+    fi
+    ;;
+esac
+if [ -n "$RENDER" ] && [ -n "$SMTP_HOST" ] && [ -z "$BREVO_API_KEY" ] && [ -z "$RESEND_API_KEY" ]; then
+  echo "WARNING: Render's free plan blocks SMTP ports, so SMTP email will fail."
+  echo "WARNING: Set BREVO_API_KEY (free, HTTPS) instead."
+fi
+
 alembic upgrade head
 
 # Demo data (Green Valley). Only runs when SEED_DEMO=true and the database has no users yet.

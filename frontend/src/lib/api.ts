@@ -2696,3 +2696,38 @@ export function setOrganizationSubscription(
 ): Promise<PlatformOrgSummary> {
   return request(`/platform/organizations/${organizationId}/subscription`, { method: "PATCH", token, body: change });
 }
+
+// --- Harbour Assistant ------------------------------------------------------
+
+export interface AssistantInfo {
+  ai_enabled: boolean;
+  starters: string[];
+}
+
+export interface AssistantTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+export interface AssistantReply {
+  answer: string;
+  mode: "ai" | "guide";
+  suggestions: { title: string; link: string }[];
+}
+
+export function getAssistantInfo(organizationId: number, token: string, signal?: AbortSignal) {
+  return request<AssistantInfo>(`/organizations/${organizationId}/assistant`, { token, signal });
+}
+
+export function askAssistant(
+  organizationId: number,
+  question: string,
+  history: AssistantTurn[],
+  token: string,
+) {
+  return request<AssistantReply>(`/organizations/${organizationId}/assistant`, {
+    method: "POST",
+    token,
+    body: { question, history: history.slice(-12) },
+  });
+}

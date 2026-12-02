@@ -8,7 +8,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { Navigate } from "../App";
 import { useAuth } from "../auth/AuthContext";
-import { Brand } from "../components/Brand";
+import { PublicTopBar } from "../components/Brand";
 import { RouteLink } from "../components/RouteLink";
 import {
   ApiError,
@@ -37,7 +37,7 @@ function DoorLayout({
 }) {
   return (
     <main className="auth-page door-page">
-      <div className="auth-side-note"><Brand navigate={navigate} /></div>
+      <PublicTopBar navigate={navigate} />
       <section className="auth-layout" id="auth-content">
         <div className="auth-intro">
           <p className="section-overline">{overline}</p>
