@@ -226,11 +226,39 @@ def send_email_via_brevo(
         raise EmailDeliveryError("Failed to deliver email due to a network connection error") from exc
     if response.status_code >= 400:
         logger.error("Brevo API error (HTTP %d) for %s: %s", response.status_code, recipient_email, response.text[:200])
-        raise EmailDeliveryError(f"Email provider rejected sending request (status {response.status_code})")
+        raise EmailDeliveryError(brevo_error_hint(response.status_code, response.text))
     data = response.json() if response.text else {}
     message_id = str(data.get("messageId", "brevo-delivered"))
     logger.info("Email sent via Brevo to %s (id: %s)", recipient_email, message_id)
     return message_id
+
+
+def brevo_error_hint(status_code: int, body: str) -> str:
+    """Turn a Brevo refusal into a fix the workspace owner can act on."""
+    text = (body or "").lower()
+    if "ip" in text and ("unrecognised" in text or "unrecognized" in text or "authori" in text):
+        return (
+            "Brevo blocked this server's IP address. In Brevo open Settings → Security → "
+            "Authorised IPs and deactivate IP blocking."
+        )
+    if "sender" in text or "from" in text and "valid" in text:
+        return (
+            "Brevo doesn't accept the sender address. EMAIL_FROM must use a sender that is "
+            "Verified in Brevo (Settings → Senders, domains, IPs)."
+        )
+    if "not activated" in text or "not yet activated" in text or "suspended" in text or "account" in text and "activat" in text:
+        return (
+            "Your Brevo account can't send transactional email yet. Verify your phone in Brevo "
+            "and complete any account-activation step it shows, then try again."
+        )
+    if status_code == 401:
+        return "Brevo rejected the API key. Check BREVO_API_KEY: it must be an API key starting with xkeysib-."
+    if status_code == 403 or "permission" in text:
+        return (
+            "The Brevo API key isn't allowed to send email. Create a key with "
+            "Transactional email set to All."
+        )
+    return f"Brevo refused the email (HTTP {status_code}). Check the Render logs for Brevo's message."
 
 
 def _send_with(provider: str, recipient_email: str, subject: str, text_content: str, html_content: str | None) -> None:
@@ -372,7 +400,7 @@ def deliver_invitation_email(
     invite_url: str,
     invited_by_name: str | None = None,
 ) -> str:
-    """Send an invitation email. Returns "SENT", "FAILED" or "NOT_CONFIGURED".
+    """Send an invitation email. Returns "SENT", "FAILED:<reason>" or "NOT_CONFIGURED".
 
     Without an email service in backend/.env nothing is sent; the inviter gets
     the link in the app to share themselves (the link is never logged: it holds
@@ -395,7 +423,8 @@ def deliver_invitation_email(
         _send_with(provider, recipient_email, subject, text_content, html_content)
     except Exception as exc:
         logger.error("Failed to deliver invitation email via %s to %s: %s", provider, recipient_email, exc)
-        return "FAILED"
+        reason = str(exc) if isinstance(exc, EmailDeliveryError) else type(exc).__name__
+        return f"FAILED:{reason}"
     logger.info("Invitation email sent via %s to %s", provider, recipient_email)
     return "SENT"
 
@@ -408,4 +437,4 @@ def send_invitation_email(
     invited_by_name: str | None = None,
 ) -> bool:
     """Compatibility wrapper: True unless a configured provider failed."""
-    return deliver_invitation_email(recipient_email, org_name, role, invite_url, invited_by_name) != "FAILED"
+    return not deliver_invitation_email(recipient_email, org_name, role, invite_url, invited_by_name).startswith("FAILED")

@@ -86,19 +86,22 @@ def _summary(invitation: OrganizationInvitation, database: Session | None = None
 
 _DELIVERY_NOTICES = {
     "SENT": "We emailed this link to them. You can also copy it and share it yourself.",
-    "FAILED": (
-        "The email couldn't be sent. Copy the link and share it yourself. "
-        "(Hosting on Render's free plan? It blocks SMTP; use BREVO_API_KEY instead.)"
-    ),
+    "FAILED": "The email couldn't be sent. Copy the link and share it yourself.",
     "NOT_CONFIGURED": "Email isn't set up on this server, so nothing was emailed. Copy the link and share it yourself (WhatsApp, SMS…).",
 }
 
 
 def _created(invitation: OrganizationInvitation, token: str, database: Session | None = None) -> InvitationCreated:
     delivery = getattr(invitation, "email_delivery", "NOT_CONFIGURED")
+    reason = ""
+    if delivery.startswith("FAILED"):
+        delivery, _, reason = delivery.partition(":")
+    notice = _DELIVERY_NOTICES.get(delivery, _DELIVERY_NOTICES["NOT_CONFIGURED"])
+    if reason:
+        notice = f"{notice} Reason: {reason}"
     return InvitationCreated(
         email_delivery=delivery,
-        notice=_DELIVERY_NOTICES.get(delivery, _DELIVERY_NOTICES["NOT_CONFIGURED"]),
+        notice=notice,
         invitation=_summary(invitation, database),
         invite_path=service.invite_path(token),
         invite_url=service.invite_url(token),
