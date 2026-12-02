@@ -1443,7 +1443,7 @@ def invite_organization_admin(
     )
 
     return {
-        "email_delivery": delivery,
+        "email_delivery": delivery.partition(":")[0],
         "id": invitation.id,
         "email": invitation.email,
         "role": invitation.role.value,
