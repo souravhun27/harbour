@@ -62,11 +62,31 @@ is empty. Your real data is never overwritten. Demo password: `GreenValley-2026`
 
 ## Free-plan limits to know
 
-- **Cold start:** after 15 idle minutes the first visit takes ~1 minute. Free uptime pingers
-  (e.g. UptimeRobot every 10 minutes on `/api/v1/health`) keep it awake within Render's 750 free hours a month.
-- **Uploaded photos** are stored on the app's disk, so on the free plan they disappear on restart.
-  Text data in PostgreSQL is safe.
+- **Cold start:** after 15 idle minutes the first visit takes about a minute. On demo day, open the
+  site 2 minutes before you present. To keep it awake all the time (free, optional):
+  1. Sign up at uptimerobot.com (free).
+  2. **+ New monitor** → type **HTTP(s)** → URL `https://<your-app>.onrender.com/api/v1/health`
+     → interval **10 minutes** → **Create monitor**.
+  This stays within Render's 750 free hours a month for one app.
+- **Uploaded photos and QR images** are kept in PostgreSQL as well as on disk, so they survive
+  restarts. A demo's photos fit easily in Neon's free 0.5 GB.
 - **Neon free** suspends an idle database and wakes it in about a second. Nothing to do.
+- **Sign-in** lasts 8 hours (`ACCESS_TOKEN_EXPIRE_MINUTES`), long enough for a full demo.
+
+## What residents and staff get by email (with Brevo set up)
+
+- Invitations and password resets.
+- A resident: when their complaint is assigned, in progress, on hold, completed or cancelled.
+- A technician: when a job is assigned to them.
+
+Without Brevo, everything still works in the app (bell icon notifications); only the emails are skipped.
+
+## Install it like a phone app
+
+Harbour is an installable web app (PWA):
+- **Android (Chrome):** open the site → menu ⋮ → **Install app** / **Add to Home screen**.
+- **iPhone (Safari):** open the site → Share → **Add to Home Screen**.
+It opens full-screen with the Harbour icon, and shows a friendly page when there's no internet.
 
 ## AI assistant (free)
 

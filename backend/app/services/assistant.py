@@ -41,6 +41,15 @@ from app.db.models import (
     User,
 )
 from app.db.models.join import JoinRequest
+from app.services.assistant_guide import (
+    DEFAULT_STARTERS,
+    GUIDES,
+    Guide,
+    guide_text_for_prompt,
+    match,
+    page_help,
+    role_group,
+)
 
 
 logger = logging.getLogger("harbour.assistant")
@@ -62,136 +71,6 @@ ACTIVE_STATUSES = (
 )
 
 
-@dataclass(frozen=True)
-class GuideEntry:
-    key: str
-    title: str
-    answer: str
-    keywords: tuple[str, ...]
-    roles: frozenset[MembershipRole] = frozenset(MembershipRole)
-    link: str | None = None
-
-
-GUIDE: tuple[GuideEntry, ...] = (
-    GuideEntry(
-        "report",
-        "Report a problem",
-        "Open Room issues (your dashboard) and fill in \"Report a maintenance issue\": pick the place, add a "
-        "short title, what's wrong and a photo if you can. You'll see every status change (Open → Assigned → "
-        "In progress → Completed) and get a notification. Anyone can also scan a room's QR code to report "
-        "without signing in.",
-        ("report", "complaint", "issue", "problem", "broken", "leak", "repair", "fix", "maintenance", "not working"),
-        link="/app",
-    ),
-    GuideEntry(
-        "track",
-        "Follow my requests",
-        "Room issues (your dashboard) lists every request you reported with its current status; My request "
-        "history has the older ones. Open one to read work notes and its timeline. Visitors who reported through a QR code can follow theirs at /track with the ticket number.",
-        ("status", "track", "update", "progress", "my request", "my complaint", "when", "ticket"),
-        link="/app",
-    ),
-    GuideEntry(
-        "invite",
-        "Invite someone",
-        "Open Members and invitations → Invite someone. Enter their email, pick the position (resident, staff, manager…) and, "
-        "for residents, their flat. Harbour shows a link: if email isn't set up, copy it and send it on "
-        "WhatsApp or SMS. Links last 7 days; use Resend in the list if one expires.",
-        ("invite", "invitation", "add member", "add a member", "add resident", "add a resident", "add staff",
-         "new resident", "new member", "onboard", "link"),
-        roles=frozenset(MANAGING_ROLES),
-        link="/app/members",
-    ),
-    GuideEntry(
-        "invite-broken",
-        "Invite link says it isn't valid",
-        "An invite link stops working if it expired (7 days), was revoked or replaced by a resend, or was already "
-        "used. On a free host with no database configured, a restart also wipes it. Ask the inviter to Resend from "
-        "Members and invitations; the owner should connect a free PostgreSQL (DATABASE_URL) so links survive restarts.",
-        ("invalid", "not valid", "expired", "invite link", "link not working", "not working", "invite not working", "stopped working", "doesn't work"),
-    ),
-    GuideEntry(
-        "join",
-        "Join with a code / approve joiners",
-        "Residents can join at /join with the building's join code; they wait until a manager approves them. "
-        "Managers see them under Members and invitations → Waiting for your approval and can Approve or Decline.",
-        ("join", "join code", "approve", "approval", "pending", "waiting", "request to join"),
-    ),
-    GuideEntry(
-        "assign",
-        "Assign and progress work",
-        "Managers open a request on the dashboard and assign it to a technician or team. Staff see assigned jobs "
-        "on their dashboard: Accept, mark In progress, add work notes and photos, then Complete.",
-        ("assign", "technician", "staff", "job", "work", "accept", "complete", "close", "team"),
-        roles=frozenset(MANAGING_ROLES | {MembershipRole.STAFF}),
-        link="/app",
-    ),
-    GuideEntry(
-        "announce",
-        "Announcements",
-        "Managers post notices under Manage announcements (water cuts, lift service, events) and can pin them. "
-        "Everyone reads them under Announcements and gets a notification.",
-        ("announce", "announcement", "notice", "news", "circular", "update everyone"),
-        link="/app/announcements",
-    ),
-    GuideEntry(
-        "booking",
-        "Book a common space",
-        "Open Bookings in the menu (Spaces & bookings for managers), choose a bookable area like the clubhouse "
-        "or gym, and pick a free slot.",
-        ("book", "booking", "reserve", "clubhouse", "gym", "slot", "hall"),
-        link="/app/spaces#bookings",
-    ),
-    GuideEntry(
-        "qr",
-        "QR codes",
-        "Managers create QR codes for rooms and equipment under Room and asset QR codes and print them. Scanning one opens a "
-        "report form for that exact place, with no sign-in needed.",
-        ("qr", "scan", "sticker", "print"),
-        link="/app/qr-codes",
-    ),
-    GuideEntry(
-        "buildings",
-        "Set up towers, floors and flats",
-        "Owners and managers add towers, floors and flats under Buildings, then link residents to their flat.",
-        ("building", "tower", "floor", "flat", "room", "setup", "set up", "unit"),
-        roles=frozenset(MANAGING_ROLES),
-        link="/app/buildings",
-    ),
-    GuideEntry(
-        "messages",
-        "Messages",
-        "Use Messages to talk to the management team about anything that isn't a repair.",
-        ("message", "chat", "contact", "talk", "ask manager"),
-        link="/app/messages",
-    ),
-    GuideEntry(
-        "password",
-        "Password and sign-in",
-        "Use \"Forgot password\" on the sign-in page. If email isn't set up on this server, ask a manager to "
-        "help. You can change your details under My account.",
-        ("password", "login", "sign in", "forgot", "reset", "account"),
-        link="/app/account",
-    ),
-    GuideEntry(
-        "email",
-        "Emails aren't arriving",
-        "The server needs an email service. On free hosting like Render, SMTP (Gmail) is blocked, so set "
-        "BREVO_API_KEY and EMAIL_FROM (Brevo is free and sends over HTTPS). Until then, share links yourself.",
-        ("email", "mail", "smtp", "not receiving", "didn't get", "inbox", "brevo"),
-        roles=frozenset(ADMIN_ROLES | {MembershipRole.MANAGER}),
-    ),
-    GuideEntry(
-        "analytics",
-        "Reports and analytics",
-        "Analytics shows open vs. completed work, response times and busy areas, so you can spot repeat problems.",
-        ("analytics", "report card", "stats", "statistics", "performance", "how many", "dashboard numbers"),
-        roles=frozenset(MANAGING_ROLES),
-        link="/app/analytics",
-    ),
-)
-
-
 @dataclass
 class AssistantContext:
     organization_name: str
@@ -202,9 +81,13 @@ class AssistantContext:
 
 @dataclass
 class AssistantAnswer:
-    answer: str
+    answer: str  # short intro or the whole reply
     mode: str  # "ai" or "guide"
-    suggestions: list[dict[str, str]]
+    suggestions: list[dict[str, str]]  # related pages: {"title", "link"}
+    steps: list[str] = field(default_factory=list)  # numbered steps; **x** marks a UI label
+    title: str | None = None  # what the steps are for
+    link: str | None = None  # "Take me there" page
+    note: str | None = None  # a tip shown after the steps
 
 
 class AssistantNotMember(Exception):
@@ -297,67 +180,85 @@ def build_context(database: Session, organization_id: int, user: User) -> Assist
     return context
 
 
-_WORD = re.compile(r"[a-z0-9]+")
+def _related(guides: list[Guide], group: str, skip: Guide | None = None) -> list[dict[str, str]]:
+    return [
+        {"title": g.title, "link": g.links[group]}
+        for g in guides
+        if g is not skip and group in g.links
+    ]
 
 
-def match_guide(question: str, role: MembershipRole, limit: int = 3) -> list[GuideEntry]:
-    text = question.lower()
-    words = set(_WORD.findall(text))
-    scored: list[tuple[int, int, GuideEntry]] = []
-    for index, entry in enumerate(GUIDE):
-        if role not in entry.roles:
-            continue
-        score = 0
-        for keyword in entry.keywords:
-            if " " in keyword:
-                score += 5 if keyword in text else 0
-            elif keyword in words or any(w.startswith(keyword) for w in words if len(keyword) > 4):
-                score += 2
-        if score:
-            scored.append((score, -index, entry))
-    scored.sort(reverse=True)
-    return [entry for _, _, entry in scored[:limit]]
+STATUS_WORDS = ("my ", "status", "pending", "assigned", "open", "jobs", "how many", "waiting", "attention", "kab")
 
 
-def _suggestions(entries: list[GuideEntry]) -> list[dict[str, str]]:
-    return [{"title": e.title, "link": e.link} for e in entries if e.link]
+def guide_answer(question: str, context: AssistantContext, page: str | None = None) -> AssistantAnswer:
+    group = role_group(context.role)
+    guides = match(question, group)
+    wants_status = any(w in question.lower() for w in STATUS_WORDS)
+    if guides:
+        best = guides[0]
+        steps = list(best.for_group(group) or ())
+        intro = f"Here's how to {best.title[0].lower() + best.title[1:]}:" if len(steps) > 1 else ""
+        facts = context.facts if wants_status else []
+        return AssistantAnswer(
+            answer="\n\n".join(part for part in [intro, *facts] if part) or best.title,
+            note=best.tip or None,
+            mode="guide",
+            suggestions=_related(guides[1:], group),
+            steps=steps,
+            title=best.title,
+            link=best.links.get(group),
+        )
+    here = page_help(page, group)
+    lines = list(context.facts)
+    if here:
+        lines.insert(0, f"You're on {here[0].title}. {here[1]}")
+    topics = ", ".join(g.title.lower() for g in GUIDES if g.for_group(group))
+    lines.append(f"I can walk you through: {topics}.")
+    return AssistantAnswer(answer="\n\n".join(lines), mode="guide", suggestions=[])
 
 
-def guide_answer(question: str, context: AssistantContext) -> AssistantAnswer:
-    entries = match_guide(question, context.role)
-    status_words = {"my", "status", "pending", "assigned", "open", "jobs", "how many", "waiting"}
-    wants_status = any(w in question.lower() for w in status_words)
-    parts: list[str] = []
-    if entries:
-        parts.append(entries[0].answer)
-        if len(entries) > 1:
-            parts.append("Related: " + ", ".join(e.title for e in entries[1:]) + ".")
-    if wants_status or not entries:
-        parts.extend(context.facts)
-    if not entries:
-        topics = ", ".join(e.title.lower() for e in GUIDE if context.role in e.roles)
-        parts.append(f"I can help with: {topics}.")
-    return AssistantAnswer(answer="\n\n".join(parts), mode="guide", suggestions=_suggestions(entries))
-
-
-def _system_prompt(context: AssistantContext) -> str:
-    guide = "\n".join(
-        f"- {e.title}{f' (page: {e.link})' if e.link else ''}: {e.answer}"
-        for e in GUIDE
-        if context.role in e.roles
+def _system_prompt(context: AssistantContext, page: str | None) -> str:
+    group = role_group(context.role)
+    here = page_help(page, group)
+    where = f"The user is on the page \"{here[0].title}\" ({page}). {here[1]}" if here else (
+        f"The user is on {page}." if page else ""
     )
     return (
-        "You are Harbour Assistant, the in-app helper for Harbour, a building and society operations app "
+        "You are Harbour Assistant, the in-app guide for Harbour, a building and society operations app "
         "(maintenance requests, residents, staff, announcements, bookings, QR codes).\n"
-        "Answer in the language the user writes in (Hindi, Hinglish and English are common). Keep answers short "
-        "and practical: two to five sentences or a short numbered list, plain text, no markdown headings. "
-        "Point to the page to open when one fits. Only describe features that are in the guide below; if "
-        "something isn't covered, say Harbour doesn't do that yet and suggest asking the building manager. "
-        "Never invent request numbers, people, dates or counts: use only the facts given. For emergencies "
-        "(fire, gas leak, electric shock, flooding) tell them to call local emergency services and the guard "
-        "first, then report it.\n\n"
-        f"How Harbour works (guide for a {ROLE_NAMES[context.role]}):\n{guide}"
+        "Reply in the language the user writes in (Hindi, Hinglish and English are common).\n"
+        "FORMAT: one short sentence, then the steps as a numbered list (1. 2. 3.), at most 6 steps. "
+        "Put every menu item, page, section, field and button name in double asterisks exactly as written in "
+        "the guide, e.g. **Room issues**, **Submit request**. No headings, no other markdown.\n"
+        "Use only the menu names and steps from the guide below, which is written for this user's role; never "
+        "invent buttons or pages. If something isn't in the guide, say Harbour doesn't do that yet and suggest "
+        "asking the building manager. For questions about their own requests or jobs, use only the facts given; "
+        "never invent request names, people, dates or counts. For emergencies (fire, gas leak, electric shock, "
+        "flooding) tell them to call local emergency services and the guard first, then report it.\n"
+        f"{where}\n\n"
+        f"Guide for a {ROLE_NAMES[context.role]}:\n{guide_text_for_prompt(group)}"
     )
+
+
+_NUMBERED = re.compile(r"^\s*(\d+)[.)]\s+(.*\S)\s*$")
+
+
+def split_steps(text: str) -> tuple[str, list[str]]:
+    """Pull a numbered list out of a reply so the app can show it as a checklist."""
+    intro: list[str] = []
+    steps: list[str] = []
+    for line in text.splitlines():
+        found = _NUMBERED.match(line)
+        if found:
+            steps.append(found.group(2))
+        elif steps and line.strip() and not line.startswith(("-", "*")):
+            steps[-1] += " " + line.strip()
+        elif line.strip():
+            intro.append(line.strip())
+    if len(steps) < 2:
+        return text.strip(), []
+    return "\n".join(intro), steps
 
 
 @dataclass(frozen=True)
@@ -510,7 +411,9 @@ def _claude_chat(provider: Provider, system: str, messages: list[dict]) -> str |
     return "".join(block.text for block in response.content if block.type == "text").strip() or None
 
 
-def ai_answer(question: str, history: list[dict[str, str]], context: AssistantContext) -> AssistantAnswer | None:
+def ai_answer(
+    question: str, history: list[dict[str, str]], context: AssistantContext, page: str | None = None
+) -> AssistantAnswer | None:
     """Ask the configured AI. Returns None when none is set or the call fails (caller uses the guide)."""
     provider = active_provider()
     if provider is None:
@@ -528,17 +431,24 @@ def ai_answer(question: str, history: list[dict[str, str]], context: AssistantCo
             ),
         }
     )
-    system = _system_prompt(context)
+    system = _system_prompt(context, page)
     if provider.name == "claude":
         text = _claude_chat(provider, system, messages)
     else:
         text = _openai_compatible_chat(provider, system, messages)
     if not text:
         return None
+    group = role_group(context.role)
+    guides = match(question, group)
+    intro, steps = split_steps(text)
+    best = guides[0] if guides and steps else None
     return AssistantAnswer(
-        answer=text,
+        answer=intro,
         mode="ai",
-        suggestions=_suggestions(match_guide(question, context.role)),
+        suggestions=_related(guides[1:] if best else guides, group),
+        steps=steps,
+        title=best.title if best else None,
+        link=best.links.get(group) if best else None,
     )
 
 
@@ -548,16 +458,20 @@ def answer_question(
     user: User,
     question: str,
     history: list[dict[str, str]] | None = None,
+    page: str | None = None,
 ) -> AssistantAnswer:
     context = build_context(database, organization_id, user)
-    return ai_answer(question, history or [], context) or guide_answer(question, context)
+    return ai_answer(question, history or [], context, page) or guide_answer(question, context, page)
 
 
-def starter_questions(role: MembershipRole) -> list[str]:
-    if role in ADMIN_ROLES:
-        return ["What needs my attention?", "How do I invite a resident?", "Why are emails not arriving?"]
-    if role == MembershipRole.MANAGER:
-        return ["How do I assign a job?", "How do I invite a resident?", "How do I post a notice?"]
-    if role == MembershipRole.STAFF:
-        return ["What jobs are assigned to me?", "How do I complete a job?", "How do I add a photo?"]
-    return ["What's the status of my complaints?", "How do I report a leak?", "How do I book the clubhouse?"]
+def starter_questions(role: MembershipRole, page: str | None = None) -> list[str]:
+    group = role_group(role)
+    here = page_help(page, group)
+    page_questions = list(here[0].starters) if here else []
+    defaults = [q for q in DEFAULT_STARTERS[group] if q not in page_questions]
+    return (page_questions + defaults)[:4]
+
+
+def page_intro(role: MembershipRole, page: str | None) -> dict[str, str] | None:
+    here = page_help(page, role_group(role))
+    return {"title": here[0].title, "tip": here[1]} if here else None

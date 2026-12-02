@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     )
     database_url: str = f"sqlite:///{(BACKEND_ROOT / 'harbour.db').as_posix()}"
     jwt_secret_key: str | None = None
-    access_token_expire_minutes: int = Field(default=30, ge=1, le=1440)
+    access_token_expire_minutes: int = Field(default=480, ge=1, le=1440)  # 8 hours: a full working day or demo
     password_reset_expire_minutes: int = Field(default=30, ge=5, le=1440)
     admin_email: str | None = None
     admin_password: str | None = None
@@ -50,6 +50,9 @@ class Settings(BaseSettings):
     assistant_provider: str | None = None  # "gemini", "groq" or "claude"; default: first key set
     assistant_model: str | None = None  # default: the provider's recommended model
     frontend_url: str | None = None
+    # Keep a copy of uploaded files in the database so they survive disk wipes
+    # on free hosts. Default: on with PostgreSQL, off with SQLite.
+    store_files_in_database: bool | None = None
     # When set (e.g. /app/frontend/dist in Docker), the API also serves the
     # built website so both live on one address.
     frontend_dist_dir: Path | None = None

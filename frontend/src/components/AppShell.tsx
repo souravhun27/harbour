@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   Building2,
   LogOut,
@@ -19,31 +19,35 @@ import { PICK_WORKSPACE_KEY, useAuth } from "../auth/AuthContext";
 import { WORKSPACE_KEY } from "../lib/doors";
 import { NoWorkspaceYet, WorkspacePicker } from "./WorkspaceChoice";
 
+// Large pages load only when someone opens them, so the workspace starts fast.
+const PlatformConsole = lazy(() => import("../pages/PlatformConsole").then((m) => ({ default: m.PlatformConsole })));
+const AnalyticsCenter = lazy(() => import("../pages/AnalyticsCenter").then((m) => ({ default: m.AnalyticsCenter })));
+const BuildingsPage = lazy(() => import("../pages/BuildingsPage").then((m) => ({ default: m.BuildingsPage })));
+const RoomOnCallPage = lazy(() => import("../pages/RoomOnCallPage").then((m) => ({ default: m.RoomOnCallPage })));
+const OrganizationAdminCenter = lazy(() => import("../pages/OrganizationAdminCenter").then((m) => ({ default: m.OrganizationAdminCenter })));
+
 /** v2: the workspace this tab last opened. */
 const ACTIVE_ORG_KEY = "harbour.active-organization";
 import { useTheme } from "../theme/ThemeContext";
 import { NotificationCenter } from "./NotificationCenter";
 import {
   ApiError,
+  changePassword,
+  errorMessage,
   conversationUnreadCount,
   getDashboard,
   getOrganizationInformation,
   listMyOrganizations,
 } from "../lib/api";
 import { RoleDashboard } from "../pages/DashboardPage";
-import { PlatformConsole } from "../pages/PlatformConsole";
 import { AnnouncementWorkspace } from "../pages/AnnouncementWorkspace";
 import { QRManagementPage } from "../pages/QRManagementPage";
 import { MembersPage } from "../pages/MembersPage";
 import { MessagesPage } from "../pages/MessagesPage";
 import { InformationFieldsPanel } from "../pages/InformationFieldsPanel";
-import { AnalyticsCenter } from "../pages/AnalyticsCenter";
-import { BuildingsPage } from "../pages/BuildingsPage";
-import { RoomOnCallPage } from "../pages/RoomOnCallPage";
 import { Brand } from "./Brand";
 import { ErrorBoundary } from "./ErrorBoundary";
-import { OrganizationAdminCenter } from "../pages/OrganizationAdminCenter";
-import { adminSectionLabel, type AdminSection } from "../pages/OrganizationAdminCenter";
+import { adminSectionLabel, type AdminSection } from "../pages/adminSections";
 import type {
   DashboardSection,
   EffectiveDashboard,
@@ -227,6 +231,64 @@ function AccessDenied() {
   );
 }
 
+function ChangePasswordForm() {
+  const { getAccessToken, adoptToken, invalidateSession } = useAuth();
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setDone(false);
+    if (next.length < 12) return setError("Use at least 12 characters for the new password.");
+    if (next !== confirm) return setError("The two new passwords don’t match.");
+    const token = getAccessToken();
+    if (!token) return invalidateSession();
+    setBusy(true);
+    try {
+      const result = await changePassword(token, current, next);
+      await adoptToken(result.access_token);
+      setCurrent("");
+      setNext("");
+      setConfirm("");
+      setDone(true);
+    } catch (reason) {
+      setError(errorMessage(reason, "Your password couldn’t be changed."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="account-password" onSubmit={(event) => void submit(event)} noValidate aria-labelledby="change-password-title">
+      <h2 id="change-password-title">Change password</h2>
+      <p className="account-lede">You’ll stay signed in here; other devices will be signed out.</p>
+      {error && <p className="form-alert" role="alert">{error}</p>}
+      {done && <p className="platform-notice" role="status">Password changed. Other devices have been signed out.</p>}
+      <div className="form-field">
+        <label htmlFor="current-password">Current password</label>
+        <input id="current-password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+      </div>
+      <div className="form-field">
+        <label htmlFor="new-password">New password</label>
+        <input id="new-password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} aria-describedby="new-password-hint" />
+        <small id="new-password-hint">At least 12 characters.</small>
+      </div>
+      <div className="form-field">
+        <label htmlFor="confirm-password">Repeat new password</label>
+        <input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+      </div>
+      <button className="button button-primary" type="submit" disabled={busy || !current || !next}>
+        {busy ? "Changing…" : "Change password"}
+      </button>
+    </form>
+  );
+}
+
 function AccountView({ user }: { user: UserProfile }) {
   return (
     <section className="account-page dashboard-account-page" aria-labelledby="account-page-title">
@@ -239,6 +301,7 @@ function AccountView({ user }: { user: UserProfile }) {
         <div><span>ACCOUNT STATUS</span><strong className="account-active"><i /> {user.is_active ? "Active" : "Inactive"}</strong></div>
         <div><span>PLATFORM ACCESS</span><strong>{user.is_platform_admin ? "Provisioned administrator" : "Organization access only"}</strong></div>
       </div>
+      <ChangePasswordForm />
     </section>
   );
 }
@@ -1359,6 +1422,7 @@ export function AppShell({
         </header>
         <main className="workspace-content" id="workspace-main">
           <ErrorBoundary>
+          <Suspense fallback={<ShellLoading message="Opening this page…" />}>
           {membershipStatus === "loading" && isOrganizationView && !showPlatform && (
             <ShellLoading message="Verifying the organizations and roles attached to your account." />
           )}
@@ -1496,6 +1560,7 @@ export function AppShell({
           )}
           {requestedView === "denied" && <AccessDenied />}
           {requestedView === "platform" && !hqHere && <AccessDenied />}
+          </Suspense>
           </ErrorBoundary>
         </main>
         <footer className="workspace-footer">
@@ -1508,6 +1573,7 @@ export function AppShell({
           organizationId={activeMembership.organization_id}
           organizationName={activeMembership.organization_name}
           navigate={navigate}
+          page={pathname + window.location.search}
         />
       )}
     </div>

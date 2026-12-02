@@ -102,8 +102,10 @@ def test_guide_answers_how_to_with_a_page_link(client, world):
     assert response.status_code == 200
     body = response.json()
     assert body["mode"] == "guide"
-    assert "Report a maintenance issue" in body["answer"]
-    assert {"title": "Report a problem", "link": "/app"} in body["suggestions"]
+    assert body["title"] == "Report a problem"
+    assert body["link"] == "/app/resident"
+    assert body["steps"][0] == "Open **Room issues** in the menu."
+    assert any("**Submit request**" in step for step in body["steps"])
 
 
 def test_status_question_uses_only_the_askers_own_reports(client, world):
@@ -169,7 +171,9 @@ def test_ai_mode_sends_only_permitted_facts(client, world, monkeypatch):
         client, world, "resident", "mera nal kab theek hoga?",
         history=[{"role": "user", "content": "hi"}, {"role": "assistant", "content": "Hello!"}],
     ).json()
-    assert body == {"answer": "Open Spaces and tap Report an issue.", "mode": "ai", "suggestions": []}
+    assert body["mode"] == "ai"
+    assert body["answer"] == "Open Spaces and tap Report an issue."
+    assert body["steps"] == []
     sent = sink[0]
     assert sent["model"] == "claude-opus-5-5"
     assert sent["fallbacks"] == "default"
@@ -185,12 +189,15 @@ def test_ai_refusal_falls_back_to_guide(client, world, monkeypatch):
     _fake_anthropic(monkeypatch, sink, stop_reason="refusal")
     body = ask(client, world, "resident", "How do I book the clubhouse?").json()
     assert body["mode"] == "guide"
-    assert "bookable" in body["answer"]
+    assert any("**Request a time**" in step for step in body["steps"])
 
 
 def test_match_guide_prefers_specific_entries():
-    entries = assistant_service.match_guide("invite link not working", MembershipRole.OWNER)
-    assert entries[0].key == "invite-broken"
+    from app.services.assistant_guide import match
+
+    assert match("invite link not working", "admin")[0].key == "invite-broken"
+    assert match("how to add a resident", "manager")[0].key == "invite"
+    assert match("my tap is not working", "resident")[0].key == "report"
 
 
 class _FakeResponse:
@@ -280,7 +287,7 @@ def test_free_tier_limit_falls_back_to_guide(client, world, monkeypatch):
     monkeypatch.setattr(settings, "gemini_api_key", "gemini-test")
     body = ask(client, world, "resident", "How do I book the clubhouse?").json()
     assert body["mode"] == "guide"
-    assert "bookable" in body["answer"]
+    assert any("**Request a time**" in step for step in body["steps"])
 
 
 def test_network_error_falls_back_to_guide(client, world, monkeypatch):
@@ -291,7 +298,8 @@ def test_network_error_falls_back_to_guide(client, world, monkeypatch):
 
     monkeypatch.setattr(httpx, "post", boom)
     monkeypatch.setattr(settings, "groq_api_key", "groq-test")
-    assert ask(client, world, "resident", "How do I book the clubhouse?").json()["mode"] == "guide"
+    body = ask(client, world, "resident", "How do I book the clubhouse?").json()
+    assert body["mode"] == "guide" and body["steps"]
 
 
 def test_provider_can_be_forced(monkeypatch):
@@ -302,3 +310,59 @@ def test_provider_can_be_forced(monkeypatch):
     assert assistant_service.active_provider().name == "groq"
     monkeypatch.setattr(settings, "assistant_provider", None)
     assert assistant_service.active_provider().name == "gemini"
+
+
+def test_steps_use_each_roles_own_menu_names(client, world, session_factory):
+    with session_factory() as database:
+        from tests.test_invitations import add_user
+
+        manager = add_user(database, "manager2@example.test", "Manager")
+        database.add(
+            OrganizationMembership(
+                organization_id=world["org"], user_id=manager.id,
+                role=MembershipRole.MANAGER, status=MembershipStatus.ACTIVE,
+            )
+        )
+        database.commit()
+        world["manager"] = manager.id
+    owner = ask(client, world, "owner", "how do I invite a resident").json()
+    manager = ask(client, world, "manager", "how do I invite a resident").json()
+    assert owner["steps"][0] == "Open **Invite & join**."
+    assert manager["steps"][0] == "Open **Members and invitations**."
+    assert owner["link"] == manager["link"] == "/app/members"
+
+
+def test_help_knows_which_page_you_are_on(client, world):
+    info = client.get(
+        f"/api/v1/organizations/{world['org']}/assistant",
+        params={"page": "/app/spaces"},
+        headers=bearer(world["resident"]),
+    ).json()
+    assert info["page"] == {"title": "Spaces & bookings", "tip": "Book the clubhouse, gym and other shared spaces here."}
+    assert info["starters"][0] == "How do I book the clubhouse?"
+    vague = ask(client, world, "resident", "hello", page="/app/spaces").json()
+    assert vague["answer"].startswith("You're on Spaces & bookings.")
+
+
+def test_ai_numbered_reply_becomes_a_checklist(client, world, monkeypatch):
+    import httpx
+
+    reply = "Sure, here's how:\n1. Open **Room issues**.\n2. Click **New maintenance request**.\n3. Click **Submit request**."
+    monkeypatch.setattr(httpx, "post", lambda *a, **k: _chat(reply))
+    monkeypatch.setattr(settings, "gemini_api_key", "gemini-test")
+    body = ask(client, world, "resident", "How do I report a leak?", page="/app/resident").json()
+    assert body["mode"] == "ai"
+    assert body["answer"] == "Sure, here's how:"
+    assert body["steps"] == ["Open **Room issues**.", "Click **New maintenance request**.", "Click **Submit request**."]
+    assert body["title"] == "Report a problem" and body["link"] == "/app/resident"
+
+
+def test_every_guide_link_is_a_real_app_page():
+    from app.services.assistant_guide import GUIDES
+
+    known = ("/app/resident", "/app/staff", "/app/manager", "/app/members", "/app/spaces", "/app/qr-codes",
+             "/app/buildings", "/app/messages", "/app/information", "/app/analytics", "/app/account",
+             "/app/announcements", "/app/announcements/manage", "/app/org-admin?section=")
+    for guide in GUIDES:
+        for link in guide.links.values():
+            assert link.startswith(known), link

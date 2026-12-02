@@ -5,12 +5,13 @@ from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_user
 from app.core.rate_limit import rate_limiter
-from app.core.security import JWTConfigurationError, create_access_token
+from app.core.security import JWTConfigurationError, create_access_token, hash_password, verify_password
 from app.db.models import User
 from app.db.session import get_db
 from app.core.config import settings
 from app.db.enums import MembershipStatus
 from app.schemas.auth import (
+    ChangePasswordRequest,
     HQCodeStep,
     HQPasswordStep,
     ForgotPasswordRequest,
@@ -237,3 +238,35 @@ def reset_password(
     return GenericMessageResponse(
         message="Your password has been successfully reset. You may now sign in with your new password."
     )
+
+
+@router.post(
+    "/change-password",
+    response_model=LoginResponse,
+    dependencies=[Depends(rate_limiter(max_requests=10, window_seconds=300, scope="change_password", always=True))],
+)
+def change_password(
+    request: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    database: Session = Depends(get_db),
+) -> LoginResponse:
+    """Change your password while signed in.
+
+    Other devices are signed out (their tokens stop working); this device gets
+    a fresh token so the person stays signed in here.
+    """
+    if not verify_password(current_user.password_hash, request.current_password):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Your current password is incorrect.")
+    if request.new_password == request.current_password:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Choose a password you haven't used here.")
+    current_user.password_hash = hash_password(request.new_password)
+    current_user.token_version = getattr(current_user, "token_version", 1) + 1
+    database.commit()
+    try:
+        token, expires_in = create_access_token(current_user.id, current_user.token_version)
+    except JWTConfigurationError:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Authentication is not configured",
+        ) from None
+    return LoginResponse(access_token=token, expires_in=expires_in)

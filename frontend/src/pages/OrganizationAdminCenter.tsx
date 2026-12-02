@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { OwnerArea, SupportAccessPanel } from "./OwnerArea";
+import { ADMIN_SECTIONS, type AdminSection } from "./adminSections";
 import { PositionsPanel } from "./PositionsPanel";
 import { TeamsPanel } from "./TeamsPanel";
 import type { Navigate } from "../App";
@@ -49,44 +50,29 @@ import type {
   StaffMonitoringItem,
 } from "../types/api";
 
-export type AdminSection =
-  | "overview"
-  | "people"
-  | "admins"
-  | "managers"
-  | "staff"
-  | "buildings"
-  | "complaints"
-  | "repair-history"
-  | "bookings"
-  | "announcements"
-  | "reports"
-  | "activity"
-  | "settings"
-  | "support"
-  | "positions"
-  | "teams"
-  | "owner";
+export type { AdminSection } from "./adminSections";
 
-const SECTIONS: { id: AdminSection; label: string; description: string; icon: any }[] = [
-  { id: "overview", label: "Overview", description: "Everything happening in your workspace at a glance.", icon: Shield },
-  { id: "people", label: "People & Access", description: "Who is in the workspace, their roles and whether they can sign in.", icon: Users },
-  { id: "admins", label: "Owner & Co-admins", description: "The people who run this workspace with you.", icon: Shield },
-  { id: "positions", label: "Positions & Template", description: "Job titles people hold and what each one can do.", icon: Users },
-  { id: "teams", label: "Teams & Routing", description: "Choose which team handles which kind of complaint.", icon: Wrench },
-  { id: "managers", label: "Manager Oversight", description: "How each manager's area is doing.", icon: Users },
-  { id: "staff", label: "Staff Monitoring", description: "Workload and progress of your maintenance staff.", icon: Wrench },
-  { id: "buildings", label: "Buildings & Spaces", description: "Towers, floors, flats and common areas.", icon: Building2 },
-  { id: "complaints", label: "Maintenance & Complaints", description: "Every open and closed request across the workspace.", icon: Wrench },
-  { id: "repair-history", label: "Repair History", description: "Completed repairs with their timestamps.", icon: Clock },
-  { id: "bookings", label: "Bookings & Resources", description: "Bookings of shared spaces and their status.", icon: Calendar },
-  { id: "announcements", label: "Communication", description: "Announcements and notices sent to residents.", icon: FileText },
-  { id: "reports", label: "Reports & Analytics", description: "Trends and numbers you can export and share.", icon: Download },
-  { id: "activity", label: "Organization Activity", description: "A full log of important actions in the workspace.", icon: Clock },
-  { id: "settings", label: "Organization Settings", description: "Name, timezone and workspace preferences.", icon: Shield },
-  { id: "support", label: "Support Access", description: "Let Harbour support look at your workspace when you need help.", icon: Shield },
-  { id: "owner", label: "Owner Area", description: "Ownership, backup owner, export and deletion. Only you can see this.", icon: Shield },
-];
+const SECTION_ICONS: Record<AdminSection, any> = {
+  "overview": Shield,
+  "people": Users,
+  "admins": Shield,
+  "positions": Users,
+  "teams": Wrench,
+  "managers": Users,
+  "staff": Wrench,
+  "buildings": Building2,
+  "complaints": Wrench,
+  "repair-history": Clock,
+  "bookings": Calendar,
+  "announcements": FileText,
+  "reports": Download,
+  "activity": Clock,
+  "settings": Shield,
+  "support": Shield,
+  "owner": Shield,
+};
+
+const SECTIONS = ADMIN_SECTIONS.map((item) => ({ ...item, icon: SECTION_ICONS[item.id] }));
 
 /** "INVITATION_CREATED" → "Invitation created". */
 function humanize(code: string | null | undefined): string {
@@ -106,10 +92,6 @@ function activityText(item: { action?: string; entity_type?: string; entity_id?:
   };
 }
 
-/** Sidebar and breadcrumb label for a Control Centre section. */
-export function adminSectionLabel(section: string): string {
-  return SECTIONS.find((item) => item.id === section)?.label ?? "Overview";
-}
 
 function formatDuration(seconds: number | null | undefined): string {
   if (seconds === null || seconds === undefined) return "—";

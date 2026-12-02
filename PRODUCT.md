@@ -23,15 +23,22 @@ Harbour is designed for multiple property contexts—including student housing, 
 
 ## Operating Context
 
-The current backend foundation supports organizations, users and memberships, rooms, assets, maintenance requests, assignments, work notes, status history, and organization settings. Maintenance visibility and actions depend on organization membership and role. Registration currently creates a new organization and initial membership; there is no invitation or join-existing-organization flow.
+Harbour runs organization-scoped workspaces (societies, hostels, offices) with an owner and co-admins, managers, maintenance staff and residents. Members join by invitation link or by join code with manager approval. Harbour HQ (the platform team) manages workspaces, plans and each workspace's dashboard layout behind a privacy wall.
 
-## Capabilities and Constraints
+## Capabilities
 
-- Phases 1–5 provide a FastAPI backend with health, authentication, organization, and maintenance APIs.
-- Authentication uses bearer JWT access tokens; `/auth/me` returns the authenticated user's profile and memberships; `/auth/logout` is a client-discard contract and does not revoke a token.
-- Public registration requires full name, email, password, organization name, organization type, and membership role, and creates a new organization. Phase 6 frontend registration will offer only the manager-created-organization path.
-- No booking API, notifications, AI diagnosis, file uploads, analytics, or role-specific dashboard UIs are currently part of the shipped capabilities.
-- Browser clients cannot securely protect a bearer token from same-origin script execution; the Phase 6 client is expected to limit persistence and validate a stored token through `/auth/me`.
+- Maintenance: residents report problems (also by scanning room/asset QR codes without an account), managers assign or teams route them automatically, staff progress them with notes and photos; full status timeline.
+- People: invitations (email via Brevo, or copy-the-link), join codes with approval, positions, teams and routing rules, areas per manager.
+- Spaces: shared spaces with booking requests and confirmation.
+- Communication: announcements with pinning, resident–management messages, in-app notifications and update emails.
+- Buildings: towers, floors, flats and common areas; building information and contacts.
+- Insights: analytics and exports for managers and owners; personal summaries for staff and residents.
+- Harbour Assistant: a step-by-step in-app guide that knows each role's menus and the current page; optional free AI (Google Gemini or Groq).
+- Installable as a phone app (PWA); light and dark themes; works from 320px wide.
+
+## Demo deployment
+
+Built to run for free: Render (app), Neon (PostgreSQL, also stores uploaded files), Brevo (email). See DEPLOY_FREE.md.
 
 ## Brand Commitments
 
