@@ -7,7 +7,7 @@ Total cost: ₹0. About 15 minutes. You need a GitHub account.
 | App (website + API) | **Render** free web service | Builds the Dockerfile, gives you an `https://…onrender.com` address |
 | Database | **Neon** (or Supabase) free PostgreSQL | Render's free disk is wiped whenever the app sleeps, so data must live elsewhere |
 | Email | **Brevo** free plan (300 emails/day) | Render's free plan blocks SMTP (Gmail SMTP will never work there); Brevo sends over HTTPS |
-| AI assistant (optional) | Anthropic API key | Without it the assistant still works from the built-in help guide |
+| AI assistant (optional) | **Google Gemini** or **Groq** free API key | No card needed; without a key the assistant still works from the built-in help guide |
 
 ## Why invites "stopped working after some time"
 
@@ -46,7 +46,8 @@ Without email, invites still work: Harbour shows the link so you can share it on
 | `DATABASE_URL` | the Neon connection string from step 1 |
 | `BREVO_API_KEY` | the Brevo key from step 2 (or leave empty) |
 | `EMAIL_FROM` | `Harbour <your-verified-sender@example.com>` |
-| `ANTHROPIC_API_KEY` | optional, from console.anthropic.com (leave empty to use the free guide mode) |
+| `GEMINI_API_KEY` | optional, free: see "AI assistant" below |
+| `GROQ_API_KEY` | optional, free alternative to Gemini (fill one or the other) |
 
 4. **Apply**. The first build takes about 5 minutes. Open the `onrender.com` link.
 
@@ -67,14 +68,30 @@ is empty. Your real data is never overwritten. Demo password: `GreenValley-2026`
   Text data in PostgreSQL is safe.
 - **Neon free** suspends an idle database and wakes it in about a second. Nothing to do.
 
-## AI assistant
+## AI assistant (free)
 
 The **Ask** button (bottom-right, in the workspace) answers questions such as "how do I
 invite a resident?", "what's the status of my complaints?" or "mera nal kab theek hoga?".
 
-- **No key (free):** answers from a built-in guide of Harbour's real workflows, plus the
-  person's own data (their reports, jobs assigned to them; owners also see pending counts).
-- **With `ANTHROPIC_API_KEY`:** Claude answers free-form questions in any language, using the
-  same guide and data. Model: `ASSISTANT_MODEL` (default `claude-opus-5-5`). To lower cost, set
-  `ASSISTANT_MODEL=claude-haiku-5-5`. If the API is unreachable, it falls back to the guide.
-- Privacy: only data the asker can already see is used. Limited to 20 questions per 5 minutes per IP.
+**Get a free key (pick one, no credit card, no subscription):**
+
+- **Google Gemini:** open aistudio.google.com/apikey, sign in with Google, click
+  **Create API key**, then put it in `GEMINI_API_KEY`. Default model: `gemini-flash-latest`.
+- **Groq:** open console.groq.com/keys, sign up, click **Create API Key**, then put it in `GROQ_API_KEY`.
+  Default model: `llama-3.3-70b-versatile`. Very fast replies.
+
+How it behaves:
+
+- **No key:** answers from a built-in guide of Harbour's real workflows, plus the person's
+  own data (their reports, jobs assigned to them; owners also see pending counts).
+- **With a key:** the AI answers free-form questions in any language, using the same guide and data.
+- **Free-tier limit reached, or provider down:** it quietly falls back to the built-in guide, so the
+  button never breaks and you're never charged. Free providers don't bill you when you exceed the limit.
+- **Model retired:** free model names change often. If the default disappears, Harbour asks the
+  provider for its current models and switches to a suitable one automatically. To pin one, set
+  `ASSISTANT_MODEL`.
+- **Both keys set:** Gemini is used. To choose, set `ASSISTANT_PROVIDER=groq`.
+  (`ANTHROPIC_API_KEY` also works, but Claude's API is paid.)
+- **Privacy:** only data the asker can already see is sent. Limited to 20 questions per 5 minutes
+  per IP, which keeps you well inside the free quotas. Note that free tiers may use prompts to improve
+  the provider's models, so the assistant sends no names, emails or phone numbers: only your role, the workspace name and request titles/statuses.

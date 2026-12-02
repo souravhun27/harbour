@@ -6,7 +6,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.dependencies import get_current_user
 from app.core.rate_limit import rate_limiter
 from app.db.models import User
@@ -40,6 +39,7 @@ class AssistantReply(BaseModel):
 
 class AssistantInfo(BaseModel):
     ai_enabled: bool
+    provider: str | None = None
     starters: list[str]
 
 
@@ -57,8 +57,10 @@ def assistant_info(
         context = service.build_context(database, organization_id, current_user)
     except service.AssistantNotMember:
         raise _not_member() from None
+    provider = service.active_provider()
     return AssistantInfo(
-        ai_enabled=bool(settings.anthropic_api_key),
+        ai_enabled=provider is not None,
+        provider=provider.label if provider else None,
         starters=service.starter_questions(context.role),
     )
 

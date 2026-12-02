@@ -4,8 +4,10 @@ Two modes, so it works on a free deployment with no paid services:
 
 * Built-in (always available): matches the question against a help guide of
   Harbour's real workflows and adds facts from the asker's own data.
-* Claude (when ANTHROPIC_API_KEY is set): the same guide and facts go to Claude,
-  which answers free-form questions in the asker's language.
+* AI (when a key is set): the same guide and facts go to a language model that
+  answers free-form questions in the asker's language. Free providers come
+  first: Google Gemini (GEMINI_API_KEY) and Groq (GROQ_API_KEY), both with a
+  free API tier. Claude (ANTHROPIC_API_KEY) is an optional paid choice.
 
 Privacy: the facts come only from data the asker can already see: their own
 reports, jobs assigned to them, and (for owners and co-admins, who see the
@@ -358,31 +360,134 @@ def _system_prompt(context: AssistantContext) -> str:
     )
 
 
-def ai_answer(question: str, history: list[dict[str, str]], context: AssistantContext) -> AssistantAnswer | None:
-    """Ask Claude. Returns None when no key is set or the call fails (caller falls back to the guide)."""
-    if not settings.anthropic_api_key:
+@dataclass(frozen=True)
+class Provider:
+    name: str  # "gemini", "groq" or "claude"
+    label: str
+    api_key: str
+    base_url: str | None  # OpenAI-compatible base URL (None for Claude)
+    default_model: str
+
+
+# Free providers first: both have a free API tier (no card, no subscription).
+FREE_PROVIDERS = {
+    # Google AI Studio key. "gemini-flash-latest" always points at the current Flash model.
+    "gemini": ("Google Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-flash-latest"),
+    # console.groq.com key. Fast open models (Llama, Qwen, GPT-OSS).
+    "groq": ("Groq", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+}
+
+# If the configured model was retired, pick the best live one by these hints.
+_MODEL_HINTS = {
+    "gemini": ("flash-lite", "flash"),
+    "groq": ("llama-3.3-70b", "gpt-oss-120b", "llama", "qwen", "gpt-oss"),
+}
+_MODEL_SKIP = ("embed", "tts", "image", "audio", "live", "vision", "guard", "whisper", "native", "thinking", "exp")
+_discovered_models: dict[str, str] = {}
+
+
+def active_provider() -> Provider | None:
+    """The first provider with a key set: Gemini, then Groq, then (paid) Claude."""
+    choice = (settings.assistant_provider or "").strip().lower()
+    keys = {
+        "gemini": settings.gemini_api_key,
+        "groq": settings.groq_api_key,
+        "claude": settings.anthropic_api_key,
+    }
+    order = [choice] if choice in keys else ["gemini", "groq", "claude"]
+    for name in order:
+        key = (keys[name] or "").strip()
+        if not key:
+            continue
+        if name == "claude":
+            return Provider("claude", "Claude", key, None, "claude-opus-5-5")
+        label, base_url, model = FREE_PROVIDERS[name]
+        return Provider(name, label, key, base_url, model)
+    return None
+
+
+def _model_for(provider: Provider) -> str:
+    return (settings.assistant_model or "").strip() or _discovered_models.get(provider.name) or provider.default_model
+
+
+def _discover_model(provider: Provider) -> str | None:
+    """Ask the provider which models exist and choose a suitable chat model."""
+    import httpx
+
+    try:
+        response = httpx.get(
+            f"{provider.base_url}/models",
+            headers={"Authorization": f"Bearer {provider.api_key}"},
+            timeout=15.0,
+        )
+        response.raise_for_status()
+        ids = [str(item.get("id", "")).removeprefix("models/") for item in response.json().get("data", [])]
+    except (httpx.HTTPError, ValueError):
         return None
+    usable = [i for i in ids if i and not any(word in i.lower() for word in _MODEL_SKIP)]
+    for hint in _MODEL_HINTS.get(provider.name, ()):
+        matches = sorted((i for i in usable if hint in i.lower()), reverse=True)
+        stable = [i for i in matches if "preview" not in i.lower()]
+        if stable or matches:
+            return (stable or matches)[0]
+    return usable[0] if usable else None
+
+
+def _openai_compatible_chat(provider: Provider, system: str, messages: list[dict]) -> str | None:
+    """Gemini and Groq both speak the OpenAI chat-completions format."""
+    import httpx
+
+    def call(model: str) -> httpx.Response:
+        return httpx.post(
+            f"{provider.base_url}/chat/completions",
+            headers={"Authorization": f"Bearer {provider.api_key}", "Content-Type": "application/json"},
+            json={
+                "model": model,
+                "messages": [{"role": "system", "content": system}, *messages],
+                "max_tokens": 700,
+                "temperature": 0.3,
+            },
+            timeout=30.0,
+        )
+
+    model = _model_for(provider)
+    try:
+        response = call(model)
+        if response.status_code in (400, 404) and "model" in response.text.lower() and not settings.assistant_model:
+            # The default model was renamed or retired: find a live one and retry once.
+            replacement = _discover_model(provider)
+            if replacement and replacement != model:
+                logger.warning("Assistant: %s model %s unavailable, using %s", provider.label, model, replacement)
+                _discovered_models[provider.name] = replacement
+                response = call(replacement)
+    except httpx.HTTPError as error:
+        logger.error("Assistant: could not reach %s: %s", provider.label, type(error).__name__)
+        return None
+    if response.status_code == 429:
+        logger.warning("Assistant: %s free-tier limit reached; using the built-in guide", provider.label)
+        return None
+    if response.status_code >= 400:
+        logger.error("Assistant: %s error %s: %s", provider.label, response.status_code, response.text[:200])
+        return None
+    try:
+        choice = response.json()["choices"][0]
+        if choice.get("finish_reason") == "content_filter":
+            return None
+        return (choice["message"].get("content") or "").strip() or None
+    except (ValueError, KeyError, IndexError, TypeError):
+        return None
+
+
+def _claude_chat(provider: Provider, system: str, messages: list[dict]) -> str | None:
+    """Optional paid provider. Only used when ANTHROPIC_API_KEY is the key that is set."""
     import anthropic
 
-    client = anthropic.Anthropic(api_key=settings.anthropic_api_key, timeout=30.0, max_retries=1)
-    facts = "\n".join(f"- {fact}" for fact in context.facts)
-    messages: list[dict] = [
-        {"role": m["role"], "content": m["content"]} for m in history[-6:] if m.get("content")
-    ]
-    messages.append(
-        {
-            "role": "user",
-            "content": (
-                f"<context>\nWorkspace: {context.organization_name}\nMy role: {ROLE_NAMES[context.role]}\n"
-                f"My name: {context.user_name}\n{facts}\n</context>\n\n{question}"
-            ),
-        }
-    )
+    client = anthropic.Anthropic(api_key=provider.api_key, timeout=30.0, max_retries=1)
     try:
         response = client.beta.messages.create(
-            model=settings.assistant_model,
+            model=_model_for(provider),
             max_tokens=1024,
-            system=[{"type": "text", "text": _system_prompt(context), "cache_control": {"type": "ephemeral"}}],
+            system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             output_config={"effort": "low"},
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
@@ -402,7 +507,32 @@ def ai_answer(question: str, history: list[dict[str, str]], context: AssistantCo
         return None
     if response.stop_reason == "refusal":
         return None
-    text = "".join(block.text for block in response.content if block.type == "text").strip()
+    return "".join(block.text for block in response.content if block.type == "text").strip() or None
+
+
+def ai_answer(question: str, history: list[dict[str, str]], context: AssistantContext) -> AssistantAnswer | None:
+    """Ask the configured AI. Returns None when none is set or the call fails (caller uses the guide)."""
+    provider = active_provider()
+    if provider is None:
+        return None
+    facts = "\n".join(f"- {fact}" for fact in context.facts)
+    messages: list[dict] = [
+        {"role": m["role"], "content": m["content"]} for m in history[-6:] if m.get("content")
+    ]
+    messages.append(
+        {
+            "role": "user",
+            "content": (
+                f"<context>\nWorkspace: {context.organization_name}\nMy role: {ROLE_NAMES[context.role]}\n"
+                f"{facts}\n</context>\n\n{question}"
+            ),
+        }
+    )
+    system = _system_prompt(context)
+    if provider.name == "claude":
+        text = _claude_chat(provider, system, messages)
+    else:
+        text = _openai_compatible_chat(provider, system, messages)
     if not text:
         return None
     return AssistantAnswer(

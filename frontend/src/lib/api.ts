@@ -2701,6 +2701,7 @@ export function setOrganizationSubscription(
 
 export interface AssistantInfo {
   ai_enabled: boolean;
+  provider?: string | null;
   starters: string[];
 }
 

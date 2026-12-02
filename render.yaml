@@ -13,9 +13,9 @@
 #   BREVO_API_KEY and EMAIL_FROM. Without it, invites still work — Harbour shows
 #   the link so you can share it on WhatsApp/SMS.
 #
-# AI assistant (optional): set ANTHROPIC_API_KEY to answer free-form questions.
-#   Without it the assistant still answers from your workspace data and the
-#   built-in help guide.
+# AI assistant (optional, FREE): set GEMINI_API_KEY (aistudio.google.com) or
+#   GROQ_API_KEY (console.groq.com). Both are free, no credit card. Without a
+#   key the assistant still answers from the built-in help guide.
 services:
   - type: web
     name: harbour
@@ -43,5 +43,7 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
-      - key: ANTHROPIC_API_KEY
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
         sync: false

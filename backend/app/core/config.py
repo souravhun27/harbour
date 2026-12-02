@@ -41,10 +41,14 @@ class Settings(BaseSettings):
     # Brevo sends over HTTPS, so it works on hosts that block SMTP (e.g. Render free).
     brevo_api_key: str | None = None
     email_from: str | None = None
-    # Optional: lets Harbour Assistant answer free-form questions with Claude.
-    # Without it the assistant still answers from the built-in guide.
+    # Harbour Assistant AI (all optional; without a key it answers from its
+    # built-in guide). Free tiers: GEMINI_API_KEY (Google AI Studio) or
+    # GROQ_API_KEY (console.groq.com). ANTHROPIC_API_KEY is a paid option.
+    gemini_api_key: str | None = None
+    groq_api_key: str | None = None
     anthropic_api_key: str | None = None
-    assistant_model: str = "claude-opus-5-5"
+    assistant_provider: str | None = None  # "gemini", "groq" or "claude"; default: first key set
+    assistant_model: str | None = None  # default: the provider's recommended model
     frontend_url: str | None = None
     # When set (e.g. /app/frontend/dist in Docker), the API also serves the
     # built website so both live on one address.
