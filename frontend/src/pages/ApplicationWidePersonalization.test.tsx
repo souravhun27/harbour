@@ -187,66 +187,22 @@ describe("Application-Wide Personalization, Theme, Sidebar & Messages Layout", (
     expect(localStorage.getItem("harbour-sidebar-collapsed")).toBe("false");
   });
 
-  it("provides section-wise drag-and-drop navigation manager for Staff role without Up/Down buttons", async () => {
-    installMock("STAFF");
-    window.history.replaceState({}, "", "/app/settings/dashboard");
-    render(
-      <ThemeProvider>
-        <App />
-      </ThemeProvider>
-    );
+  it.each(["STAFF", "RESIDENT", "ORGANIZATION_ADMIN"] as const)(
+    "gives %s no dashboard customisation: Harbour manages it",
+    async (role) => {
+      installMock(role);
+      window.history.replaceState({}, "", "/app/settings/dashboard");
+      render(
+        <ThemeProvider>
+          <App />
+        </ThemeProvider>
+      );
 
-    expect(await screen.findByRole("heading", { name: "Customize my dashboard" })).toBeInTheDocument();
-    const dndContainer = await screen.findByLabelText("Section-wise personal navigation manager");
-    expect(dndContainer).toBeInTheDocument();
-
-    // Verify Staff categories are rendered
-    expect(within(dndContainer).getByRole("heading", { name: "Operations" })).toBeInTheDocument();
-    expect(within(dndContainer).getByRole("heading", { name: "Facilities & Information" })).toBeInTheDocument();
-    expect(within(dndContainer).getByRole("heading", { name: "Work Summary" })).toBeInTheDocument();
-
-    // Verify NO Up or Down buttons exist
-    expect(within(dndContainer).queryByRole("button", { name: /^up$/i })).not.toBeInTheDocument();
-    expect(within(dndContainer).queryByRole("button", { name: /^down$/i })).not.toBeInTheDocument();
-  });
-
-  it("provides section-wise drag-and-drop navigation manager for Resident role", async () => {
-    installMock("RESIDENT");
-    window.history.replaceState({}, "", "/app/settings/dashboard");
-    render(
-      <ThemeProvider>
-        <App />
-      </ThemeProvider>
-    );
-
-    expect(await screen.findByRole("heading", { name: "Customize my dashboard" })).toBeInTheDocument();
-    const dndContainer = await screen.findByLabelText("Section-wise personal navigation manager");
-    expect(dndContainer).toBeInTheDocument();
-
-    // Verify Resident categories are rendered
-    expect(within(dndContainer).getByRole("heading", { name: "Home & Services" })).toBeInTheDocument();
-    expect(within(dndContainer).getByRole("heading", { name: "Spaces & Property" })).toBeInTheDocument();
-    expect(within(dndContainer).getByRole("heading", { name: "Communication & History" })).toBeInTheDocument();
-  });
-
-  it("provides Customize dashboard access and section-wise drag-and-drop for Organization Admin", async () => {
-    installMock("ORGANIZATION_ADMIN");
-    window.history.replaceState({}, "", "/app/settings/dashboard");
-    render(
-      <ThemeProvider>
-        <App />
-      </ThemeProvider>
-    );
-
-    expect(await screen.findByRole("heading", { name: "Customize my dashboard" })).toBeInTheDocument();
-    const dndContainer = await screen.findByLabelText("Section-wise personal navigation manager");
-    expect(dndContainer).toBeInTheDocument();
-
-    // Verify Org Admin categories
-    expect(within(dndContainer).getByRole("heading", { name: "Control Centre" })).toBeInTheDocument();
-    expect(within(dndContainer).getByRole("heading", { name: "Administration & People" })).toBeInTheDocument();
-    expect(within(dndContainer).getByRole("heading", { name: "Property & Operations" })).toBeInTheDocument();
-  });
+      expect(await screen.findByRole("heading", { name: "Dashboards are set up by Harbour" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Customize dashboard" })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Section-wise personal navigation manager")).not.toBeInTheDocument();
+    },
+  );
 
   it("renders messages list with separated title, author, separator and date elements", async () => {
     installMock("MANAGER");

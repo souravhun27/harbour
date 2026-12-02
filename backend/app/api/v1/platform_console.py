@@ -501,3 +501,89 @@ def support_write_refused(
 ):
     _log_support(database, context, request, 403)
     raise HTTPException(status.HTTP_403_FORBIDDEN, "Support access is read-only")
+
+
+# ------------------------------------------------------------------ dashboards
+# Only Harbour HQ changes a workspace's dashboards (layouts per role, section
+# labels, switched-off features and the workspace type preset). Workspace
+# members can read them but not change them. Every change is audit-logged.
+
+from app.api.v1.experience import _call as _experience_call, _dump as _experience_dump  # noqa: E402
+from app.schemas.experience import (  # noqa: E402
+    ExperienceSettingsPatch,
+    LayoutRequest,
+    PresetChangeRequest,
+    RoleName,
+)
+from app.services import experience as experience_service  # noqa: E402
+
+
+@router.get("/organizations/{organization_id}/experience")
+def hq_get_experience(
+    organization_id: int,
+    admin: User = Depends(require_platform_admin),
+    database: Session = Depends(get_db),
+):
+    return _experience_call(experience_service.get_experience, database, organization_id, admin, hq=True)
+
+
+@router.put("/organizations/{organization_id}/experience/layouts/{role}")
+def hq_save_layout(
+    organization_id: int,
+    role: RoleName,
+    request: LayoutRequest,
+    admin: User = Depends(require_platform_admin),
+    database: Session = Depends(get_db),
+):
+    return _experience_call(
+        experience_service.save_draft,
+        database, organization_id, admin, role, _experience_dump(request.sections), hq=True,
+    )
+
+
+@router.post("/organizations/{organization_id}/experience/layouts/{role}/publish")
+def hq_publish_layout(
+    organization_id: int,
+    role: RoleName,
+    admin: User = Depends(require_platform_admin),
+    database: Session = Depends(get_db),
+):
+    return _experience_call(experience_service.publish_layout, database, organization_id, admin, role, hq=True)
+
+
+@router.post("/organizations/{organization_id}/experience/layouts/{role}/reset")
+def hq_reset_layout(
+    organization_id: int,
+    role: RoleName,
+    admin: User = Depends(require_platform_admin),
+    database: Session = Depends(get_db),
+):
+    return _experience_call(experience_service.reset_layout, database, organization_id, admin, role, hq=True)
+
+
+@router.patch("/organizations/{organization_id}/experience/settings")
+def hq_update_settings(
+    organization_id: int,
+    request: ExperienceSettingsPatch,
+    admin: User = Depends(require_platform_admin),
+    database: Session = Depends(get_db),
+):
+    return _experience_call(
+        experience_service.update_settings,
+        database, organization_id, admin,
+        labels=request.labels, disabled_features=request.disabled_features, hq=True,
+    )
+
+
+@router.post("/organizations/{organization_id}/experience/preset")
+def hq_change_preset(
+    organization_id: int,
+    request: PresetChangeRequest,
+    admin: User = Depends(require_platform_admin),
+    database: Session = Depends(get_db),
+):
+    return _experience_call(
+        experience_service.change_preset,
+        database, organization_id, admin,
+        preset=request.preset, strategy=request.strategy, confirm=request.confirm, hq=True,
+    )

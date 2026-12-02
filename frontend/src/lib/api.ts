@@ -1043,6 +1043,11 @@ function dashboardPath(organizationId: number): string {
   return `${organizationPath(organizationId)}`;
 }
 
+/** Dashboard layouts are edited only by Harbour HQ, through the platform API. */
+function experiencePath(organizationId: number, hq: boolean): string {
+  return hq ? `/platform/organizations/${organizationId}` : dashboardPath(organizationId);
+}
+
 export function getDashboard(
   organizationId: number,
   token: string,
@@ -1077,8 +1082,9 @@ export function getExperience(
   organizationId: number,
   token: string,
   signal?: AbortSignal,
+  hq = false,
 ): Promise<ExperienceConfig> {
-  return request<ExperienceConfig>(`${dashboardPath(organizationId)}/experience`, { token, signal });
+  return request<ExperienceConfig>(`${experiencePath(organizationId, hq)}/experience`, { token, signal });
 }
 
 export function saveLayoutDraft(
@@ -1086,8 +1092,9 @@ export function saveLayoutDraft(
   token: string,
   role: DashboardRole,
   sections: { widget: string; visible: boolean; title: string | null }[],
+  hq = false,
 ): Promise<ExperienceConfig> {
-  return request<ExperienceConfig>(`${dashboardPath(organizationId)}/experience/layouts/${role}`, {
+  return request<ExperienceConfig>(`${experiencePath(organizationId, hq)}/experience/layouts/${role}`, {
     method: "PUT",
     token,
     body: { sections },
@@ -1098,9 +1105,10 @@ export function publishLayout(
   organizationId: number,
   token: string,
   role: DashboardRole,
+  hq = false,
 ): Promise<ExperienceConfig> {
   return request<ExperienceConfig>(
-    `${dashboardPath(organizationId)}/experience/layouts/${role}/publish`,
+    `${experiencePath(organizationId, hq)}/experience/layouts/${role}/publish`,
     { method: "POST", token },
   );
 }
@@ -1109,9 +1117,10 @@ export function resetLayout(
   organizationId: number,
   token: string,
   role: DashboardRole,
+  hq = false,
 ): Promise<ExperienceConfig> {
   return request<ExperienceConfig>(
-    `${dashboardPath(organizationId)}/experience/layouts/${role}/reset`,
+    `${experiencePath(organizationId, hq)}/experience/layouts/${role}/reset`,
     { method: "POST", token },
   );
 }
@@ -1120,8 +1129,9 @@ export function updateExperienceSettings(
   organizationId: number,
   token: string,
   payload: { labels?: Record<string, string | null>; disabled_features?: string[] },
+  hq = false,
 ): Promise<ExperienceConfig> {
-  return request<ExperienceConfig>(`${dashboardPath(organizationId)}/experience/settings`, {
+  return request<ExperienceConfig>(`${experiencePath(organizationId, hq)}/experience/settings`, {
     method: "PATCH",
     token,
     body: payload,
@@ -1132,8 +1142,9 @@ export function changePreset(
   organizationId: number,
   token: string,
   payload: { preset: string; strategy: PresetStrategy; confirm: boolean },
+  hq = false,
 ): Promise<PresetChangeSummary> {
-  return request<PresetChangeSummary>(`${dashboardPath(organizationId)}/experience/preset`, {
+  return request<PresetChangeSummary>(`${experiencePath(organizationId, hq)}/experience/preset`, {
     method: "POST",
     token,
     body: payload,

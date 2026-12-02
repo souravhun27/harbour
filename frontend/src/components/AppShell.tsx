@@ -36,7 +36,6 @@ import { AnnouncementWorkspace } from "../pages/AnnouncementWorkspace";
 import { QRManagementPage } from "../pages/QRManagementPage";
 import { MembersPage } from "../pages/MembersPage";
 import { MessagesPage } from "../pages/MessagesPage";
-import { DashboardSettingsPage } from "../pages/DashboardSettingsPage";
 import { InformationFieldsPanel } from "../pages/InformationFieldsPanel";
 import { AnalyticsCenter } from "../pages/AnalyticsCenter";
 import { BuildingsPage } from "../pages/BuildingsPage";
@@ -169,14 +168,6 @@ export const MANAGER_NAV_CONFIG: Record<string, ManagerNavItemConfig> = {
     symbol: "platform-symbol",
     path: "/app/qr-codes",
     isActive: (view) => view === "qr-codes",
-  },
-  dashboard_settings: {
-    id: "dashboard_settings",
-    label: "Dashboard & Experience",
-    category: "CONFIGURATION & CUSTOMIZATION",
-    symbol: "platform-symbol",
-    path: "/app/settings/dashboard",
-    isActive: (view) => view === "dashboard-settings",
   },
   analytics: {
     id: "analytics",
@@ -986,17 +977,6 @@ export function AppShell({
                   <span className="nav-item-label">Owner Area</span>
                 </button>
               )}
-              <button
-                type="button"
-                className={requestedView === "dashboard-settings" ? "workspace-nav-active" : ""}
-                aria-current={requestedView === "dashboard-settings" ? "page" : undefined}
-                onClick={() => navigate("/app/settings/dashboard")}
-                title="Customize dashboard"
-                aria-label="Customize dashboard"
-              >
-                <NavIcon label="Customize dashboard" />
-                <span className="nav-item-label">Customize dashboard</span>
-              </button>
             </>
           ) : activeMembership?.role === "MANAGER" ? (
             <>
@@ -1151,17 +1131,6 @@ export function AppShell({
               <span className="workspace-nav-category">PREFERENCES</span>
               <button
                 type="button"
-                className={requestedView === "dashboard-settings" ? "workspace-nav-active" : ""}
-                aria-current={requestedView === "dashboard-settings" ? "page" : undefined}
-                onClick={() => navigate("/app/settings/dashboard")}
-                title="Customize dashboard"
-                aria-label="Customize dashboard"
-              >
-                <NavIcon label="Customize dashboard" />
-                <span className="nav-item-label">Customize dashboard</span>
-              </button>
-              <button
-                type="button"
                 className={requestedView === "account" ? "workspace-nav-active" : ""}
                 aria-current={requestedView === "account" ? "page" : undefined}
                 onClick={() => navigate("/app/account")}
@@ -1284,17 +1253,6 @@ export function AppShell({
                   <span className="nav-item-label">Platform</span>
                 </button>
               )}
-              <button
-                type="button"
-                className={requestedView === "dashboard-settings" ? "workspace-nav-active" : ""}
-                aria-current={requestedView === "dashboard-settings" ? "page" : undefined}
-                onClick={() => navigate("/app/settings/dashboard")}
-                title="Customize dashboard"
-                aria-label="Customize dashboard"
-              >
-                <NavIcon label="Customize dashboard" />
-                <span className="nav-item-label">Customize dashboard</span>
-              </button>
               <button
                 type="button"
                 className={requestedView === "account" ? "workspace-nav-active" : ""}
@@ -1447,15 +1405,19 @@ export function AppShell({
                 : <AccessDenied />
               : requestedView === "dashboard-settings"
               ? activeMembership
-                ? <DashboardSettingsPage
-                    key={`${activeMembership.organization_id}-${activeMembership.role}`}
-                    organizationId={activeMembership.organization_id}
-                    role={activeMembership.role}
-                    onChanged={(updated) => {
-                      if (updated) setExperience(updated);
-                      refreshExperience();
-                    }}
-                  />
+                ? (
+                    <section className="phase-nine-page" aria-labelledby="dashboard-managed-title">
+                      <p className="section-overline">DASHBOARD</p>
+                      <h1 id="dashboard-managed-title">Dashboards are set up by Harbour</h1>
+                      <p className="account-lede">
+                        The Harbour team manages the layout and sections for your workspace. To request a change,
+                        contact Harbour support.
+                      </p>
+                      <button type="button" className="button button-primary" onClick={() => navigate("/app")}>
+                        Back to dashboard
+                      </button>
+                    </section>
+                  )
                 : <AccessDenied />
               : requestedView === "members"
               ? activeMembership?.role === "MANAGER" || activeMembership?.role === "ORGANIZATION_ADMIN"

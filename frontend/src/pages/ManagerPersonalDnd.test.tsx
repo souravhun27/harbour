@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
@@ -110,215 +110,42 @@ function installManagerMock() {
   return calls;
 }
 
-describe("Manager Personal Section-Wise Drag-and-Drop Navigation Manager", () => {
+describe("Dashboards are managed by Harbour HQ, not by workspace members", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     window.sessionStorage.clear();
     window.history.replaceState({}, "", "/");
   });
 
-  it("organises manager personal dashboard into 5 navigation sections without any Up or Down buttons", async () => {
+  it("shows managers an explanation instead of the editor and saves nothing", async () => {
+    const calls = installManagerMock();
+    window.history.replaceState({}, "", "/app/settings/dashboard");
+    render(<App />);
+
+    expect(await screen.findByRole("heading", { name: "Dashboards are set up by Harbour" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /my personal/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Section-wise personal navigation manager")).not.toBeInTheDocument();
+    expect(calls.some((c) => c.method !== "GET" && /experience|preferences/.test(c.path))).toBe(false);
+  });
+
+  it("removes the Dashboard & Experience item from the manager menu", async () => {
+    installManagerMock();
+    window.history.replaceState({}, "", "/app");
+    render(<App />);
+
+    const nav = await screen.findByRole("navigation", { name: "Workspace navigation" });
+    expect(await within(nav).findByRole("button", { name: /Analytics/ })).toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: /Dashboard & Experience/ })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: /Customize dashboard/ })).not.toBeInTheDocument();
+  });
+
+  it("takes people back to their dashboard", async () => {
     const user = userEvent.setup();
     installManagerMock();
     window.history.replaceState({}, "", "/app/settings/dashboard");
     render(<App />);
 
-    // Click My Personal Dashboard tab
-    const tab = await screen.findByRole("tab", { name: /my personal/i });
-    await user.click(tab);
-
-    // Verify header and description
-    expect(await screen.findByRole("heading", { name: "My personal dashboard" })).toBeInTheDocument();
-    expect(
-      screen.getByText(/Organise your personal navigation by rearranging sections and their items/i),
-    ).toBeInTheDocument();
-
-    const dndManager = screen.getByLabelText("Section-wise personal navigation manager");
-
-    // Verify all 5 categories are present as section containers
-    expect(within(dndManager).getByRole("heading", { name: "Overview & Operations" })).toBeInTheDocument();
-    expect(within(dndManager).getByRole("heading", { name: "Property & Spaces" })).toBeInTheDocument();
-    expect(within(dndManager).getByRole("heading", { name: "Communication" })).toBeInTheDocument();
-    expect(within(dndManager).getByRole("heading", { name: "People & Access" })).toBeInTheDocument();
-    expect(within(dndManager).getByRole("heading", { name: "Configuration & Customization" })).toBeInTheDocument();
-
-    // Verify all 11 items are rendered within their proper sections
-    expect(within(dndManager).getByText("Operations")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Buildings")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Spaces & bookings")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Building information")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Announcements")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Manage announcements")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Messages")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Members and invitations")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Room and asset QR codes")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Dashboard & Experience")).toBeInTheDocument();
-    expect(within(dndManager).getByText("Analytics")).toBeInTheDocument();
-
-    // CRITICAL: Ensure NO Up or Down buttons exist on the manager screen!
-    expect(within(dndManager).queryByRole("button", { name: /up$/i })).not.toBeInTheDocument();
-    expect(within(dndManager).queryByRole("button", { name: /down$/i })).not.toBeInTheDocument();
-
-    // Verify drag handles are present
-    const sectionHandles = within(dndManager).getAllByTitle("Drag to reorder this section");
-    expect(sectionHandles).toHaveLength(5);
-
-    const itemHandles = within(dndManager).getAllByTitle(/within/i);
-    expect(itemHandles).toHaveLength(11);
-  });
-
-  it("supports Level 1 Section Reordering via drag handles / keyboard", async () => {
-    const user = userEvent.setup();
-    const calls = installManagerMock();
-    window.history.replaceState({}, "", "/app/settings/dashboard");
-    render(<App />);
-
-    const tab = await screen.findByRole("tab", { name: /my personal/i });
-    await user.click(tab);
-
-    await screen.findByRole("heading", { name: "My personal dashboard" });
-
-    // Focus the second section handle (Property & Spaces) and press ArrowUp
-    const propSpacesHandle = screen.getByLabelText(/Reorder Property & Spaces section/i);
-    fireEvent.keyDown(propSpacesHandle, { key: "ArrowUp" });
-
-    // Save my layout
-    const saveBtn = screen.getByRole("button", { name: "Save my layout" });
-    await user.click(saveBtn);
-
-    await vi.waitFor(() => {
-      const putCall = calls.find((c) => c.method === "PUT" && c.path.endsWith("/dashboard/preferences"));
-      expect(putCall).toBeTruthy();
-      const body = putCall?.body as { sections: { widget: string; visible: boolean }[] };
-      // After moving Property & Spaces to the top, its items should come first!
-      expect(body.sections[0]?.widget).toBe("buildings");
-      expect(body.sections[1]?.widget).toBe("spaces");
-      expect(body.sections[2]?.widget).toBe("information");
-      // And Overview & Operations (Operations) comes next!
-      expect(body.sections[3]?.widget).toBe("maintenance");
-    });
-  });
-
-  it("supports Level 2 Item Reordering within its own category", async () => {
-    const user = userEvent.setup();
-    const calls = installManagerMock();
-    window.history.replaceState({}, "", "/app/settings/dashboard");
-    render(<App />);
-
-    const tab = await screen.findByRole("tab", { name: /my personal/i });
-    await user.click(tab);
-
-    await screen.findByRole("heading", { name: "My personal dashboard" });
-
-    // In Property & Spaces, move "Building information" (index 2) up using keyboard
-    const bldInfoHandle = screen.getByLabelText(/Reorder Building information/i);
-    fireEvent.keyDown(bldInfoHandle, { key: "ArrowUp" });
-
-    // Save my layout
-    const saveBtn = screen.getByRole("button", { name: "Save my layout" });
-    await user.click(saveBtn);
-
-    await vi.waitFor(() => {
-      const putCall = calls.find((c) => c.method === "PUT" && c.path.endsWith("/dashboard/preferences"));
-      expect(putCall).toBeTruthy();
-      const body = putCall?.body as { sections: { widget: string; visible: boolean }[] };
-      // Property & Spaces should now have Building information before Spaces & bookings!
-      const widgets = body.sections.map((s) => s.widget);
-      const bldIdx = widgets.indexOf("buildings");
-      const infoIdx = widgets.indexOf("information");
-      const spacesIdx = widgets.indexOf("spaces");
-      expect(infoIdx).toBeLessThan(spacesIdx);
-      expect(bldIdx).toBeLessThan(infoIdx);
-    });
-  });
-
-  it("enforces strict cross-category restriction by rejecting item drops into another category", async () => {
-    const user = userEvent.setup();
-    installManagerMock();
-    window.history.replaceState({}, "", "/app/settings/dashboard");
-    render(<App />);
-
-    const tab = await screen.findByRole("tab", { name: /my personal/i });
-    await user.click(tab);
-
-    await screen.findByRole("heading", { name: "My personal dashboard" });
-    const dndManager = screen.getByLabelText("Section-wise personal navigation manager");
-
-    // Start dragging "Buildings" (which belongs to "PROPERTY & SPACES")
-    const bldHandle = within(dndManager).getByLabelText(/Reorder Buildings/i);
-    fireEvent.dragStart(bldHandle, {
-      dataTransfer: {
-        setData: vi.fn(),
-        effectAllowed: "move",
-      },
-    });
-
-    // Attempt to drop it onto "Operations" row (which belongs to "OVERVIEW & OPERATIONS")
-    const opsRow = within(dndManager).getByText("Operations").closest(".personal-item-row") as HTMLElement;
-    fireEvent.dragOver(opsRow, {
-      dataTransfer: {
-        dropEffect: "none",
-      },
-    });
-    fireEvent.drop(opsRow);
-
-    // Verify Buildings is STILL under Property & Spaces and Operations is STILL under Overview & Operations!
-    const propSection = within(dndManager).getByRole("heading", { name: "Property & Spaces" }).closest("section")!;
-    expect(within(propSection).getByText("Buildings")).toBeInTheDocument();
-
-    const opsSection = within(dndManager).getByRole("heading", { name: "Overview & Operations" }).closest("section")!;
-    expect(within(opsSection).getByText("Operations")).toBeInTheDocument();
-    expect(within(opsSection).queryByText("Buildings")).not.toBeInTheDocument();
-  });
-
-  it("allows toggling visibility and preserves position", async () => {
-    const user = userEvent.setup();
-    const calls = installManagerMock();
-    window.history.replaceState({}, "", "/app/settings/dashboard");
-    render(<App />);
-
-    const tab = await screen.findByRole("tab", { name: /my personal/i });
-    await user.click(tab);
-
-    await screen.findByRole("heading", { name: "My personal dashboard" });
-    const dndManager = screen.getByLabelText("Section-wise personal navigation manager");
-
-    // Toggle "Buildings" checkbox
-    const bldRow = within(dndManager).getByText("Buildings").closest(".personal-item-row") as HTMLElement;
-    const checkbox = within(bldRow).getByRole("checkbox");
-    expect(checkbox).toBeChecked();
-
-    await user.click(checkbox);
-    expect(checkbox).not.toBeChecked();
-    expect(within(bldRow).getByText("Hidden")).toBeInTheDocument();
-
-    // Save my layout
-    const saveBtn = screen.getByRole("button", { name: "Save my layout" });
-    await user.click(saveBtn);
-
-    await vi.waitFor(() => {
-      const putCall = calls.find((c) => c.method === "PUT" && c.path.endsWith("/dashboard/preferences"));
-      expect(putCall).toBeTruthy();
-      const body = putCall?.body as { sections: { widget: string; visible: boolean }[] };
-      const bld = body.sections.find((s) => s.widget === "buildings");
-      expect(bld?.visible).toBe(false);
-    });
-  });
-
-  it("allows resetting to organization defaults", async () => {
-    const user = userEvent.setup();
-    installManagerMock();
-    window.history.replaceState({}, "", "/app/settings/dashboard");
-    render(<App />);
-
-    const tab = await screen.findByRole("tab", { name: /my personal/i });
-    await user.click(tab);
-
-    await screen.findByRole("heading", { name: "My personal dashboard" });
-
-    // Click reset to organization layout
-    // (mock has has_personal_preferences: false originally, but let's test if enabled or clicking)
-    const resetBtn = screen.getByRole("button", { name: "Reset to organization layout" });
-    expect(resetBtn).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Back to dashboard" }));
+    expect(window.location.pathname).toBe("/app");
   });
 });

@@ -34,8 +34,8 @@ def _call(action, *args, **kwargs):
         return action(*args, **kwargs)
     except ExperienceNotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found") from None
-    except ExperienceForbidden:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Insufficient permissions") from None
+    except ExperienceForbidden as exc:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, str(exc) or "Insufficient permissions") from None
     except ExperienceInvalid as exc:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(exc)) from None
 

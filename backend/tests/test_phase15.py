@@ -288,10 +288,9 @@ def test_operations_never_fakes_unavailable_sources(client, world) -> None:
 
 def test_dashboard_configs_stay_independent_per_org(client, world, session_factory) -> None:
     sections = [{"widget": "maintenance", "visible": True}]
-    manager = headers(world["manager"])
-    client.put(org_url(world["org"], "experience/layouts/RESIDENT"), json={"sections": sections}, headers=manager)
-    client.post(org_url(world["org"], "experience/layouts/RESIDENT/publish"), headers=manager)
     admin = headers(world["platform"])
+    client.put(f"{P}/organizations/{world['org']}/experience/layouts/RESIDENT", json={"sections": sections}, headers=admin)
+    client.post(f"{P}/organizations/{world['org']}/experience/layouts/RESIDENT/publish", headers=admin)
     client.put(f"{P}/settings", json={"values": {"conversations_enabled": False}}, headers=admin)
     with session_factory() as database:
         layouts = database.scalars(select(DashboardLayout)).all()
