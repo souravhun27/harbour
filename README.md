@@ -1172,3 +1172,8 @@ Phase 17 represents the final planned phase of Harbour, hardening the applicatio
   .\.venv\Scripts\python.exe scripts/backup.py --destination ../backups --retention 7
   .\.venv\Scripts\python.exe scripts/restore.py ../backups/<backup_file>.tar.gz --verify-only
   ```
+
+## Licence
+
+© 2026 Sourav. All rights reserved; see [LICENSE](LICENSE). You may read the code and run it to evaluate it, but
+not reuse it without permission.
