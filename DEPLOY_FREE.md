@@ -48,11 +48,13 @@ Without email, invites still work: Harbour shows the link so you can share it on
 | `EMAIL_FROM` | `Harbour <your-verified-sender@example.com>` |
 | `GEMINI_API_KEY` | optional, free: see "AI assistant" below |
 | `GROQ_API_KEY` | optional, free alternative to Gemini (fill one or the other) |
+| `DEMO_HQ_PASSWORD` | a private password for the Harbour HQ platform-admin demo account (keep it secret; if empty, a random one is printed once in the deploy log) |
 
 4. **Apply**. The first build takes about 5 minutes. Open the `onrender.com` link.
 
 With `SEED_DEMO=true`, the Green Valley demo is created **only once**, when the database
-is empty. Your real data is never overwritten. Demo password: `GreenValley-2026`.
+is empty. Your real data is never overwritten. Demo password: `GreenValley-2026` (for the Green Valley people; the Harbour HQ
+platform admin uses `DEMO_HQ_PASSWORD` instead, so it is never public).
 
 ## 4. Check it works
 

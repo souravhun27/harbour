@@ -41,7 +41,7 @@ Rename-Item harbour.db harbour.db.old-$(Get-Date -Format yyyyMMdd-HHmm)   # keep
 
 | Who | Email | What they are |
 |---|---|---|
-| Harbour HQ (you) | hq@harbour.test | App owner; signs in at `/hq` with a phone code |
+| Harbour HQ (you) | hq@harbour.test | App owner; signs in at `/hq` with a phone code. Password: `DEMO_HQ_PASSWORD`, or the random one the seed prints once |
 | Anita Sharma | owner@greenvalley.test | Owner of Green Valley |
 | Vikram Rao | coadmin@greenvalley.test | Co-admin and backup owner |
 | Priya Nair | manager.a@greenvalley.test | Manager, Tower A only |

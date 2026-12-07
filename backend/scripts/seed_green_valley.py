@@ -6,8 +6,9 @@ Run from the backend folder on an EMPTY, migrated database:
     .\\.venv\\Scripts\\python.exe scripts\\seed_green_valley.py
 
 Every email says the person's role. Same password for everyone: GreenValley-2026
+(except Harbour HQ, the platform admin, whose password is never shared: see below)
 
-Harbour HQ ............ hq@harbour.test
+Harbour HQ ............ hq@harbour.test  (password: DEMO_HQ_PASSWORD, or a random one printed once)
 Green Valley Apartments (Tower A and Tower B, 6 flats each, a Clubhouse)
   owner@greenvalley.test ......... Anita Sharma   Owner
   coadmin@greenvalley.test ....... Vikram Rao     Co-admin (backup owner)
@@ -26,6 +27,8 @@ Everything else is made through the real API so history and notifications are re
 
 from __future__ import annotations
 
+import os
+import secrets
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -44,6 +47,11 @@ from app.main import app  # noqa: E402
 from app.services import qr_codes  # noqa: E402
 
 PASSWORD = "GreenValley-2026"
+# The platform admin (Harbour HQ) must not share the public demo password. Set DEMO_HQ_PASSWORD
+# privately (for example in Render's environment settings); otherwise a random one is made and
+# printed once in the seed output, which only the site owner can see.
+HQ_PASSWORD = os.environ.get("DEMO_HQ_PASSWORD") or secrets.token_urlsafe(18)
+HQ_PASSWORD_GENERATED = not os.environ.get("DEMO_HQ_PASSWORD")
 GV = "green-valley"
 HOSTEL = "sunshine-hostel"
 
@@ -69,7 +77,7 @@ def create_people() -> tuple[int, int]:
         for email, name, _role in PEOPLE + [("owner@sunshinehostel.test", "Meena Iyer", None)]:
             users[email] = User(email=email, full_name=name, password_hash=hashed, is_active=True)
             db.add(users[email])
-        db.add(User(email="hq@harbour.test", full_name="Harbour HQ", password_hash=hashed, is_active=True, is_platform_admin=True))
+        db.add(User(email="hq@harbour.test", full_name="Harbour HQ", password_hash=hash_password(HQ_PASSWORD), is_active=True, is_platform_admin=True))
         db.flush()
 
         gv = Organization(
@@ -274,6 +282,10 @@ def main() -> None:
     print(f"Gym QR link ................. {info['qr_gym']}")
     print(f"Clubhouse QR link ........... {info['qr_clubhouse']}")
     print("Waiting for approval ........ Meera Joshi (new.resident@greenvalley.test), flat A-102")
+    if HQ_PASSWORD_GENERATED:
+        print(f"Harbour HQ password ......... {HQ_PASSWORD}  (generated once; save it now, it is not stored anywhere else)")
+    else:
+        print("Harbour HQ password ......... the value of DEMO_HQ_PASSWORD")
 
 
 if __name__ == "__main__":
